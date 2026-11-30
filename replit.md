@@ -1,24 +1,42 @@
 > PRIORITY: Import components from UI kits, graph visualization libraries, IA patterns, database/schema diagrams, and component matrices. Extract visual logic from each. Build the manifest as a connected knowledge graph.
 
-# Project: Tiered Wireframe Library (design-logic hub)
+# Project: UI/UX Visual-Intelligence Librarian
 
-Hub-and-spoke system where LLM agents auto-design knowledge/property graphs and workflow diagrams.
+A UI/UX librarian that started with Figma. It translates semantic logic into visual logic and builds visualizations: semantic model → communication intent → perceptual obligations → channel allocation → grammar selection/synthesis → build plan → component resolution/creation → construction → semantic/comprehension validation → iteration.
+
+## Origin and approved framing
+- The user provided the graphs and workflows first. Those are the starting material.
+- The "Tiered Wireframe Library" name and the tier/growth-axis system were designed by the agent, not approved by the user. They are not the project's identity or governing design. The existing tier code, manifest fields, and docs remain in place (do not delete them), but treat them as one agent-originated encoding option, not a requirement.
+- Components, manifests, catalogs, Figma files, and tiers are supporting material, not the product.
+
+## Scope
+All of the following are in scope:
+- Knowledge/property graphs, workflows, flowcharts, UML, database/schema diagrams, information architecture, mind maps
+- Data-visualization vocabulary (charts, GeoGebra/Wolfram-style spokes)
+- E-textbooks, card stacks, full websites and wireframes
+- Storyflow boards, including building from storyflow boards
+- Different desktop and web surfaces
+- Extensive interactivity and multi-dimensional functionality
+- The Librarian runtime agent
+
+## Source acquisition
+- Download as many Figma templates as possible. Intake does not wait for the user to supply file URLs; discover and acquire sources proactively.
+- Acquire from multiple sources in parallel, each downloading different parts, coordinated through a queue (respect per-source rate limits, resume, and retry rather than drop work).
+- Never delete or prune user assets.
 
 ## Structure
-- `docs/wireframe-library/SPEC.md` — tiers, five growth axes (A1 shape, A2 color, A3 size, A4 stroke, A5 labels), librarian selection rules. v0.1.0
+- `docs/wireframe-library/SPEC.md` — design-logic spec (includes the agent-originated tier/axis encoding). v0.2.0
 - `docs/wireframe-library/manifest.json` (+ `manifest.schema.json`) — machine-readable component manifest for LLM consumption; `figmaNodeId: null` means the React reference render is source of truth.
-- `artifacts/mockup-sandbox/src/components/mockups/wireframe-library/` — React reference sheets (TierLadder, GrowthAxes, KnowledgeGraphExample, WorkflowExample) rendered on the canvas.
+- `docs/wireframe-library/knowledge.json` (+ schema) — imported source knowledge layers and reviews.
+- `artifacts/mockup-sandbox/src/components/mockups/wireframe-library/` — React reference sheets rendered on the canvas.
 
 ## North star
 This project is the **visual-logic inference layer between an LLM that understands a user's need and the visual language the user wants to communicate**.
 
-The LLM should extract and reason about the user's semantic need — entities, relationships, sequence, hierarchy, ownership, state, and emphasis — without inventing visual implementation details. The Librarian then maps that structure deterministically onto a broad, composable visual vocabulary: UML, database diagrams, MUI-based UI structures, flowcharts, workflows, information architecture, mind maps, and future visual families.
+The LLM should extract and reason about the user's semantic need — entities, relationships, sequence, hierarchy, ownership, state, and emphasis — without inventing visual implementation details. The Librarian then maps that structure onto a broad, composable visual vocabulary covering every surface listed in Scope.
 
-The manifest is therefore a remixable vocabulary, not a catalog tied to one Figma file or one diagram style. Components may come from any readable Figma source, the React reference set, or future libraries. What matters is whether a component provides the right visual role and can be composed, parameterized, validated, rendered, and shared consistently. Figma intake exists to attach usable references to that vocabulary; it must never narrow the Librarian's inference space or make source provenance more important than semantic fit.
-
-## Core design logic
-Tier 1 primitives are equal-consequence (S2 size, mono ink, W1 stroke, no label); complexity grows along parallel, independent, linear axes so a semi-autonomous "librarian" can map need → tier → axis coordinates deterministically. Invariant: `max(axes) ≤ tier` (checked ad hoc via node script against manifest).
+The manifest is a remixable vocabulary, not a catalog tied to one Figma file or one diagram style. Components may come from any readable Figma source, the React reference set, or future libraries. What matters is whether a component provides the right visual role and can be composed, parameterized, validated, rendered, and shared consistently. Figma intake must never narrow the Librarian's inference space or make source provenance more important than semantic fit.
 
 ## User preferences
-- User has full dev-org Figma privileges; Figma MCP is configured. Figma component intake is a planned follow-up (needs file URL from user).
-- Future spokes (out of scope for now): librarian runtime agent, GeoGebra/Wolfram/data-viz vocabularies.
+- User has full dev-org Figma privileges; Figma MCP is configured.
+- Organization is meaning-first (semantic concept ↔ relationship ↔ visual encoding ↔ component/template); provenance is secondary.

@@ -23,6 +23,11 @@ import type {
   ApiError,
   DiagramPlan,
   HealthStatus,
+  KnowledgeImportInput,
+  KnowledgeImportSelection,
+  KnowledgeNeedInput,
+  KnowledgePayload,
+  KnowledgeReviewInput,
   LibraryManifest,
   PlanRequest,
   PlanResult,
@@ -57,6 +62,480 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetKnowledgeUrl = () => {
+
+
+
+
+  return `/api/librarian/knowledge`
+}
+
+export const getKnowledge = async ( options?: RequestInit): Promise<KnowledgePayload> => {
+
+  return customFetch<KnowledgePayload>(getGetKnowledgeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetKnowledgeQueryKey = () => {
+    return [
+    `/api/librarian/knowledge`
+    ] as const;
+    }
+
+
+export const getGetKnowledgeQueryOptions = <TData = Awaited<ReturnType<typeof getKnowledge>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetKnowledgeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getKnowledge>>> = ({ signal }) => getKnowledge({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getKnowledge>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetKnowledgeQueryResult = NonNullable<Awaited<ReturnType<typeof getKnowledge>>>
+export type GetKnowledgeQueryError = ErrorType<unknown>
+
+
+
+export function useGetKnowledge<TData = Awaited<ReturnType<typeof getKnowledge>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetKnowledgeQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetKnowledgeAssetUrl = (id: string,) => {
+
+
+
+
+  return `/api/librarian/knowledge/asset/${id}`
+}
+
+export const getKnowledgeAsset = async (id: string, options?: RequestInit): Promise<KnowledgePayload> => {
+
+  return customFetch<KnowledgePayload>(getGetKnowledgeAssetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetKnowledgeAssetQueryKey = (id: string,) => {
+    return [
+    `/api/librarian/knowledge/asset/${id}`
+    ] as const;
+    }
+
+
+export const getGetKnowledgeAssetQueryOptions = <TData = Awaited<ReturnType<typeof getKnowledgeAsset>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getKnowledgeAsset>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetKnowledgeAssetQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getKnowledgeAsset>>> = ({ signal }) => getKnowledgeAsset(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getKnowledgeAsset>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetKnowledgeAssetQueryResult = NonNullable<Awaited<ReturnType<typeof getKnowledgeAsset>>>
+export type GetKnowledgeAssetQueryError = ErrorType<unknown>
+
+
+
+export function useGetKnowledgeAsset<TData = Awaited<ReturnType<typeof getKnowledgeAsset>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getKnowledgeAsset>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetKnowledgeAssetQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getStartKnowledgeImportUrl = () => {
+
+
+
+
+  return `/api/librarian/knowledge/import`
+}
+
+export const startKnowledgeImport = async (knowledgeImportInput: KnowledgeImportInput, options?: RequestInit): Promise<KnowledgePayload> => {
+
+  return customFetch<KnowledgePayload>(getStartKnowledgeImportUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(knowledgeImportInput)
+  }
+);}
+
+
+
+
+
+export const getStartKnowledgeImportMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startKnowledgeImport>>, TError,{data: BodyType<KnowledgeImportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startKnowledgeImport>>, TError,{data: BodyType<KnowledgeImportInput>}, TContext> => {
+
+const mutationKey = ['startKnowledgeImport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startKnowledgeImport>>, {data: BodyType<KnowledgeImportInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  startKnowledgeImport(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartKnowledgeImportMutationResult = NonNullable<Awaited<ReturnType<typeof startKnowledgeImport>>>
+    export type StartKnowledgeImportMutationBody = BodyType<KnowledgeImportInput>
+    export type StartKnowledgeImportMutationError = ErrorType<unknown>
+
+    export const useStartKnowledgeImport = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startKnowledgeImport>>, TError,{data: BodyType<KnowledgeImportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startKnowledgeImport>>,
+        TError,
+        {data: BodyType<KnowledgeImportInput>},
+        TContext
+      > => {
+      return useMutation(getStartKnowledgeImportMutationOptions(options));
+    }
+
+export const getAdvanceKnowledgeImportUrl = (id: string,) => {
+
+
+
+
+  return `/api/librarian/knowledge/import/${id}`
+}
+
+export const advanceKnowledgeImport = async (id: string,
+    knowledgeImportSelection: KnowledgeImportSelection, options?: RequestInit): Promise<KnowledgePayload> => {
+
+  return customFetch<KnowledgePayload>(getAdvanceKnowledgeImportUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(knowledgeImportSelection)
+  }
+);}
+
+
+
+
+
+export const getAdvanceKnowledgeImportMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advanceKnowledgeImport>>, TError,{id: string;data: BodyType<KnowledgeImportSelection>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof advanceKnowledgeImport>>, TError,{id: string;data: BodyType<KnowledgeImportSelection>}, TContext> => {
+
+const mutationKey = ['advanceKnowledgeImport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof advanceKnowledgeImport>>, {id: string;data: BodyType<KnowledgeImportSelection>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  advanceKnowledgeImport(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdvanceKnowledgeImportMutationResult = NonNullable<Awaited<ReturnType<typeof advanceKnowledgeImport>>>
+    export type AdvanceKnowledgeImportMutationBody = BodyType<KnowledgeImportSelection>
+    export type AdvanceKnowledgeImportMutationError = ErrorType<unknown>
+
+    export const useAdvanceKnowledgeImport = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advanceKnowledgeImport>>, TError,{id: string;data: BodyType<KnowledgeImportSelection>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof advanceKnowledgeImport>>,
+        TError,
+        {id: string;data: BodyType<KnowledgeImportSelection>},
+        TContext
+      > => {
+      return useMutation(getAdvanceKnowledgeImportMutationOptions(options));
+    }
+
+export const getReviewKnowledgeUrl = () => {
+
+
+
+
+  return `/api/librarian/knowledge/review`
+}
+
+export const reviewKnowledge = async (knowledgeReviewInput: KnowledgeReviewInput, options?: RequestInit): Promise<KnowledgePayload> => {
+
+  return customFetch<KnowledgePayload>(getReviewKnowledgeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(knowledgeReviewInput)
+  }
+);}
+
+
+
+
+
+export const getReviewKnowledgeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewKnowledge>>, TError,{data: BodyType<KnowledgeReviewInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewKnowledge>>, TError,{data: BodyType<KnowledgeReviewInput>}, TContext> => {
+
+const mutationKey = ['reviewKnowledge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewKnowledge>>, {data: BodyType<KnowledgeReviewInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  reviewKnowledge(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewKnowledgeMutationResult = NonNullable<Awaited<ReturnType<typeof reviewKnowledge>>>
+    export type ReviewKnowledgeMutationBody = BodyType<KnowledgeReviewInput>
+    export type ReviewKnowledgeMutationError = ErrorType<unknown>
+
+    export const useReviewKnowledge = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewKnowledge>>, TError,{data: BodyType<KnowledgeReviewInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewKnowledge>>,
+        TError,
+        {data: BodyType<KnowledgeReviewInput>},
+        TContext
+      > => {
+      return useMutation(getReviewKnowledgeMutationOptions(options));
+    }
+
+export const getLookupKnowledgeUrl = () => {
+
+
+
+
+  return `/api/librarian/knowledge/lookup`
+}
+
+export const lookupKnowledge = async (knowledgeNeedInput: KnowledgeNeedInput, options?: RequestInit): Promise<KnowledgePayload> => {
+
+  return customFetch<KnowledgePayload>(getLookupKnowledgeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(knowledgeNeedInput)
+  }
+);}
+
+
+
+
+
+export const getLookupKnowledgeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupKnowledge>>, TError,{data: BodyType<KnowledgeNeedInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof lookupKnowledge>>, TError,{data: BodyType<KnowledgeNeedInput>}, TContext> => {
+
+const mutationKey = ['lookupKnowledge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof lookupKnowledge>>, {data: BodyType<KnowledgeNeedInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  lookupKnowledge(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LookupKnowledgeMutationResult = NonNullable<Awaited<ReturnType<typeof lookupKnowledge>>>
+    export type LookupKnowledgeMutationBody = BodyType<KnowledgeNeedInput>
+    export type LookupKnowledgeMutationError = ErrorType<unknown>
+
+    export const useLookupKnowledge = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupKnowledge>>, TError,{data: BodyType<KnowledgeNeedInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof lookupKnowledge>>,
+        TError,
+        {data: BodyType<KnowledgeNeedInput>},
+        TContext
+      > => {
+      return useMutation(getLookupKnowledgeMutationOptions(options));
+    }
+
+export const getGetKnowledgeEvidenceUrl = (id: string,) => {
+
+
+
+
+  return `/api/librarian/knowledge/evidence/${id}`
+}
+
+export const getKnowledgeEvidence = async (id: string, options?: RequestInit): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetKnowledgeEvidenceUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetKnowledgeEvidenceQueryKey = (id: string,) => {
+    return [
+    `/api/librarian/knowledge/evidence/${id}`
+    ] as const;
+    }
+
+
+export const getGetKnowledgeEvidenceQueryOptions = <TData = Awaited<ReturnType<typeof getKnowledgeEvidence>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getKnowledgeEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetKnowledgeEvidenceQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getKnowledgeEvidence>>> = ({ signal }) => getKnowledgeEvidence(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getKnowledgeEvidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetKnowledgeEvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof getKnowledgeEvidence>>>
+export type GetKnowledgeEvidenceQueryError = ErrorType<unknown>
+
+
+
+export function useGetKnowledgeEvidence<TData = Awaited<ReturnType<typeof getKnowledgeEvidence>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getKnowledgeEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetKnowledgeEvidenceQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetLibraryManifestUrl = () => {
 

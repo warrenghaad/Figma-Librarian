@@ -1,14 +1,23 @@
-# Tiered Wireframe Library — Design Logic Spec
+# UI/UX Visual-Intelligence Librarian — Design Logic Spec
 
 Version 0.2.0 · Machine-readable companion: `manifest.json` (same directory)
 
+> **Status of the tier system.** The "Tiered Wireframe Library" name and the
+> tier/growth-axis design below were originated by the agent and were not
+> approved by the user, who supplied graphs and workflows first. The existing
+> tier code and manifest fields remain in place, but they are one encoding
+> option, not the governing design or identity of the project.
+
 ## 1. Purpose
 
-This spec is the "design logic" hub for a hub-and-spoke system in which LLM agents
-(the **librarian** and its spokes) auto-design diagrams from a conversation
-about user need. The supported visual languages are knowledge graphs, UML,
-database diagrams, MUI-based UI structures, flowcharts, workflows, information
-architecture, and mind maps. It defines:
+This spec is the "design logic" hub for a system in which LLM agents (the
+**librarian** runtime agent and its spokes) build visualizations from a
+conversation about user need. The visual languages in scope include knowledge
+graphs, UML, database diagrams, MUI-based UI structures, flowcharts, workflows,
+information architecture, mind maps, data visualization, e-textbooks, card
+stacks, full websites and wireframes, storyflow boards, and desktop and web
+surfaces with rich interactivity and multi-dimensional functionality. The
+agent-originated tier encoding defines:
 
 1. A **tiered visual hierarchy** whose Tier 1 primitives are *equal-consequence*:
    one general shape, one ink color, uniform weight — so a selector's choice among
@@ -197,7 +206,7 @@ Local token bundles are catalogued with their native modes and counts; they do
 not silently replace the renderer's canonical token layer. Unavailable sources
 must state their access blocker and remain excluded from planning and rendering.
 
-## 8. Out of scope (this version)
+## 8. Scope notes
 
-Data-visualization vocabulary (charts / GeoGebra / Wolfram spokes), HITL
-orchestration tooling.
+Nothing listed in §1 is excluded. Data-visualization vocabulary (charts,
+GeoGebra / Wolfram spokes) and human-in-the-loop review tooling are in scope.
