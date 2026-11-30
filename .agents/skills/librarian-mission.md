@@ -29,3 +29,9 @@ Every manifest entry must declare semantic roles, visual language membership, an
 4. Run semantic matching against existing manifest roles
 5. Promote exact matches to `approved` with full provenance
 6. Flag ambiguous matches for human review — never silently discard
+
+## Clarifications (from the user, later)
+- The user provided graphs and workflows first. The tier/axis system (and the "Tiered Wireframe Library" name) was designed by the agent and is not user-approved; tier and axis fields above describe existing code, not a required framing.
+- Scope is a UI/UX librarian that started with Figma: e-textbooks, card stacks, full websites or wireframes, storyflow boards (and building from them), desktop and web surfaces, extensive interactivity, multi-dimensional functionality, and data visualization. The Librarian runtime agent is in scope.
+- Download as many Figma templates as possible without waiting for the user to supply URLs.
+- Acquire from multiple sources in parallel, each downloading different parts, coordinated through a queue that respects rate limits and resumes rather than drops work.
