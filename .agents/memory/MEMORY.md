@@ -6,3 +6,4 @@
 - [Editable persistence schemas](editable-persistence-schemas.md) — persisted drafts must accept every intermediate state the editor can create, not only final valid output.
 - [Non-destructive graph imports](graph-import-safety.md) — bulk data imports create a separate workspace by default; replacement or merging needs an explicit choice.
 - [Large GitHub blob transfers](github-large-blob-transfer.md) — when connector API requests reject a large blob, preserve the file and use an authenticated Git/LFS path rather than truncating or omitting it.
+- [UI source semantics](ui-source-semantics.md) — preserve the required textbook reader/publishing domain; a linked frame is not the whole-file import boundary.

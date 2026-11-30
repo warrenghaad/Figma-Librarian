@@ -13,6 +13,105 @@ tags:
   - name: librarian
     description: Tiered wireframe library librarian (need → diagram plan)
 paths:
+  /librarian/knowledge:
+    get:
+      operationId: getKnowledge
+      tags: [librarian]
+      responses:
+        "200":
+          description: Knowledge index without definition trees
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KnowledgePayload" }
+  /librarian/knowledge/asset/{id}:
+    get:
+      operationId: getKnowledgeAsset
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Asset, definition, assertions, relationships and review history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KnowledgePayload" }
+  /librarian/knowledge/import:
+    post:
+      operationId: startKnowledgeImport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KnowledgeImportInput" }
+      responses:
+        "202":
+          description: Resumable import job
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KnowledgePayload" }
+  /librarian/knowledge/import/{id}:
+    post:
+      operationId: advanceKnowledgeImport
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KnowledgeImportSelection" }
+      responses:
+        "202":
+          description: Resume or import selected preview candidates
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KnowledgePayload" }
+  /librarian/knowledge/review:
+    post:
+      operationId: reviewKnowledge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KnowledgeReviewInput" }
+      responses:
+        "200":
+          description: Persisted review result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KnowledgePayload" }
+  /librarian/knowledge/lookup:
+    post:
+      operationId: lookupKnowledge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KnowledgeNeedInput" }
+      responses:
+        "200":
+          description: Approved exact semantic matches or unresolved alternatives
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KnowledgePayload" }
+  /librarian/knowledge/evidence/{id}:
+    get:
+      operationId: getKnowledgeEvidence
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Cached source PNG
+          content:
+            image/png:
+              schema: { type: string, format: binary }
   /librarian/manifest:
     get:
       operationId: getLibraryManifest
@@ -122,6 +221,45 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    KnowledgePayload:
+      type: object
+      additionalProperties: true
+    KnowledgeImportInput:
+      type: object
+      required: [url, domain]
+      properties:
+        url: { type: string, minLength: 1, maxLength: 2048 }
+        domain: { type: string, enum: [ui, flowchart] }
+    KnowledgeImportSelection:
+      type: object
+      required: [selectedIds]
+      properties:
+        selectedIds:
+          type: array
+          maxItems: 1000
+          items: { type: string }
+    KnowledgeNeedInput:
+      type: object
+      required: [need]
+      properties:
+        need: { type: string, minLength: 1, maxLength: 200 }
+    KnowledgeReviewInput:
+      type: object
+      required: [targetId, targetType, action, note]
+      properties:
+        targetId: { type: string }
+        targetType: { type: string, enum: [assertion, relationship, rule] }
+        action: { type: string, enum: [approve, reject, correct, re-review] }
+        note: { type: string, minLength: 1, maxLength: 2000 }
+        purposes: { type: array, items: { type: string, minLength: 1, maxLength: 100 }, maxItems: 20 }
+        roles: { type: array, items: { type: string, minLength: 1, maxLength: 100 }, maxItems: 20 }
+        need: { type: string, minLength: 1, maxLength: 200 }
+        relatedAssetId: { type: string }
+        relationshipType: { type: string, enum: [instance-of, variant-of, part-of, implements-role, alternative-to, composed-of] }
+        tier: { type: integer, minimum: 1, maximum: 4 }
+        axes:
+          type: object
+          additionalProperties: { type: integer, minimum: 0, maximum: 4 }
     HealthStatus:
       type: object
       properties:

@@ -5,6 +5,107 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface KnowledgePayload { [key: string]: unknown }
+
+export type KnowledgeImportInputDomain = typeof KnowledgeImportInputDomain[keyof typeof KnowledgeImportInputDomain];
+
+
+export const KnowledgeImportInputDomain = {
+  ui: 'ui',
+  flowchart: 'flowchart',
+} as const;
+
+export interface KnowledgeImportInput {
+  /**
+     * @minLength 1
+     * @maxLength 2048
+     */
+  url: string;
+  domain: KnowledgeImportInputDomain;
+}
+
+export interface KnowledgeImportSelection {
+  /** @maxItems 1000 */
+  selectedIds: string[];
+}
+
+export interface KnowledgeNeedInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  need: string;
+}
+
+export type KnowledgeReviewInputTargetType = typeof KnowledgeReviewInputTargetType[keyof typeof KnowledgeReviewInputTargetType];
+
+
+export const KnowledgeReviewInputTargetType = {
+  assertion: 'assertion',
+  relationship: 'relationship',
+  rule: 'rule',
+} as const;
+
+export type KnowledgeReviewInputAction = typeof KnowledgeReviewInputAction[keyof typeof KnowledgeReviewInputAction];
+
+
+export const KnowledgeReviewInputAction = {
+  approve: 'approve',
+  reject: 'reject',
+  correct: 'correct',
+  're-review': 're-review',
+} as const;
+
+export type KnowledgeReviewInputRelationshipType = typeof KnowledgeReviewInputRelationshipType[keyof typeof KnowledgeReviewInputRelationshipType];
+
+
+export const KnowledgeReviewInputRelationshipType = {
+  'instance-of': 'instance-of',
+  'variant-of': 'variant-of',
+  'part-of': 'part-of',
+  'implements-role': 'implements-role',
+  'alternative-to': 'alternative-to',
+  'composed-of': 'composed-of',
+} as const;
+
+export type KnowledgeReviewInputAxes = {[key: string]: number};
+
+export interface KnowledgeReviewInput {
+  targetId: string;
+  targetType: KnowledgeReviewInputTargetType;
+  action: KnowledgeReviewInputAction;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  note: string;
+  /**
+     * @maxItems 20
+     * @items.minLength 1
+     * @items.maxLength 100
+     */
+  purposes?: string[];
+  /**
+     * @maxItems 20
+     * @items.minLength 1
+     * @items.maxLength 100
+     */
+  roles?: string[];
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  need?: string;
+  relatedAssetId?: string;
+  relationshipType?: KnowledgeReviewInputRelationshipType;
+  /**
+     * @minimum 1
+     * @maximum 4
+     */
+  tier?: number;
+  axes?: KnowledgeReviewInputAxes;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -382,3 +483,4 @@ export interface PromoteDiagramPlanRequest {
 export interface PromoteDiagramPlanResult {
   composition: PromotedComposition;
 }
+

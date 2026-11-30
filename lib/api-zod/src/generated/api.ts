@@ -8,6 +8,97 @@
 import * as zod from 'zod';
 
 
+export const GetKnowledgeResponse = zod.record(zod.string(), zod.unknown())
+
+
+export const GetKnowledgeAssetParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetKnowledgeAssetResponse = zod.record(zod.string(), zod.unknown())
+
+
+export const startKnowledgeImportBodyUrlMax = 2048;
+
+
+
+export const StartKnowledgeImportBody = zod.object({
+  "url": zod.string().min(1).max(startKnowledgeImportBodyUrlMax),
+  "domain": zod.enum(['ui', 'flowchart'])
+})
+
+export const StartKnowledgeImportResponse = zod.record(zod.string(), zod.unknown())
+
+
+export const AdvanceKnowledgeImportParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const advanceKnowledgeImportBodySelectedIdsMax = 1000;
+
+
+
+export const AdvanceKnowledgeImportBody = zod.object({
+  "selectedIds": zod.array(zod.string()).max(advanceKnowledgeImportBodySelectedIdsMax)
+})
+
+export const AdvanceKnowledgeImportResponse = zod.record(zod.string(), zod.unknown())
+
+
+export const reviewKnowledgeBodyNoteMax = 2000;
+
+export const reviewKnowledgeBodyPurposesItemMax = 100;
+
+export const reviewKnowledgeBodyPurposesMax = 20;
+
+export const reviewKnowledgeBodyRolesItemMax = 100;
+
+export const reviewKnowledgeBodyRolesMax = 20;
+
+export const reviewKnowledgeBodyNeedMax = 200;
+
+export const reviewKnowledgeBodyTierMax = 4;
+
+export const reviewKnowledgeBodyAxesMinOne = 0;
+export const reviewKnowledgeBodyAxesMaxOne = 4;
+
+
+
+export const ReviewKnowledgeBody = zod.object({
+  "targetId": zod.string(),
+  "targetType": zod.enum(['assertion', 'relationship', 'rule']),
+  "action": zod.enum(['approve', 'reject', 'correct', 're-review']),
+  "note": zod.string().min(1).max(reviewKnowledgeBodyNoteMax),
+  "purposes": zod.array(zod.string().min(1).max(reviewKnowledgeBodyPurposesItemMax)).max(reviewKnowledgeBodyPurposesMax).optional(),
+  "roles": zod.array(zod.string().min(1).max(reviewKnowledgeBodyRolesItemMax)).max(reviewKnowledgeBodyRolesMax).optional(),
+  "need": zod.string().min(1).max(reviewKnowledgeBodyNeedMax).optional(),
+  "relatedAssetId": zod.string().optional(),
+  "relationshipType": zod.enum(['instance-of', 'variant-of', 'part-of', 'implements-role', 'alternative-to', 'composed-of']).optional(),
+  "tier": zod.number().min(1).max(reviewKnowledgeBodyTierMax).optional(),
+  "axes": zod.record(zod.string(), zod.number().min(reviewKnowledgeBodyAxesMinOne).max(reviewKnowledgeBodyAxesMaxOne)).optional()
+})
+
+export const ReviewKnowledgeResponse = zod.record(zod.string(), zod.unknown())
+
+
+export const lookupKnowledgeBodyNeedMax = 200;
+
+
+
+export const LookupKnowledgeBody = zod.object({
+  "need": zod.string().min(1).max(lookupKnowledgeBodyNeedMax)
+})
+
+export const LookupKnowledgeResponse = zod.record(zod.string(), zod.unknown())
+
+
+export const GetKnowledgeEvidenceParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetKnowledgeEvidenceResponse = zod.unknown()
+
+
 /**
  * @summary Get the wireframe library manifest
  */
@@ -17,6 +108,7 @@ export const GetLibraryManifestResponse = zod.record(zod.string(), zod.unknown()
 /**
  * @summary Turn a described need into a validated diagram plan
  */
+
 
 
 export const CreateDiagramPlanBody = zod.object({
@@ -65,6 +157,8 @@ export const createDiagramPlanResponsePlanPlacementsItemAxesA5Min = 0;
 export const createDiagramPlanResponsePlanPlacementsItemAxesA5Max = 4;
 
 export const createDiagramPlanResponsePlanPlacementsItemContentHueIndexMin = 0;
+
+
 
 
 export const CreateDiagramPlanResponse = zod.object({
@@ -141,6 +235,8 @@ export const validateDiagramPlanBodyPlacementsItemAxesA5Max = 4;
 export const validateDiagramPlanBodyPlacementsItemContentHueIndexMin = 0;
 
 
+
+
 export const ValidateDiagramPlanBody = zod.object({
   "need": zod.string(),
   "title": zod.string(),
@@ -215,9 +311,12 @@ export const promoteDiagramPlanBodyPlanPlacementsItemAxesA5Max = 4;
 export const promoteDiagramPlanBodyPlanPlacementsItemContentHueIndexMin = 0;
 
 
+
+
 export const promoteDiagramPlanBodyIdRegExp = new RegExp('^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$');
 
 export const promoteDiagramPlanBodyDescriptionMax = 500;
+
 
 
 export const PromoteDiagramPlanBody = zod.object({
@@ -269,7 +368,9 @@ export const PromoteDiagramPlanBody = zod.object({
 })
 
 
+
 export const promoteDiagramPlanResponseCompositionIdRegExp = new RegExp('^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$');
+
 
 
 export const promoteDiagramPlanResponseCompositionSlotsItemPositionXMin = 0;
@@ -292,6 +393,8 @@ export const promoteDiagramPlanResponseCompositionSlotsItemAxesA4Max = 4;
 
 export const promoteDiagramPlanResponseCompositionSlotsItemAxesA5Min = 0;
 export const promoteDiagramPlanResponseCompositionSlotsItemAxesA5Max = 4;
+
+
 
 
 export const PromoteDiagramPlanResponse = zod.object({
@@ -327,4 +430,5 @@ export const PromoteDiagramPlanResponse = zod.object({
 export const HealthCheckResponse = zod.object({
   "status": zod.string()
 })
+
 

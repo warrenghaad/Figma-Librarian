@@ -307,12 +307,18 @@ function updateSourceCatalog(manifest, source, figmaComponents, catalogNodes = [
   }));
   const generatedAssets = [...componentAssets, ...nodeAssets];
 
-  // Preserve manually curated reference assets, local assets, and other sources;
-  // replace only the deterministic generated inventory for this exact source.
-  manifest.sourceCatalog.assets = (manifest.sourceCatalog.assets ?? []).filter(
-    (asset) => !(asset.id.startsWith(`asset.figma.${source.fileKey}.`)),
-  );
-  manifest.sourceCatalog.assets.push(...generatedAssets);
+  // Refresh facts non-destructively. Missing records and human mapping decisions
+  // remain available; the richer knowledge intake records source-change conflicts.
+  const retained = new Map((manifest.sourceCatalog.assets ?? []).map(asset => [asset.id, asset]));
+  for (const asset of generatedAssets) {
+    const previous = retained.get(asset.id);
+    retained.set(asset.id, previous ? {
+      ...previous, ...asset,
+      mappingStatus: previous.mappingStatus,
+      capabilityTags: [...new Set([...(previous.capabilityTags ?? []), ...asset.capabilityTags])],
+    } : asset);
+  }
+  manifest.sourceCatalog.assets = [...retained.values()];
 
   const approved = generatedAssets.filter((asset) => asset.mappingStatus === "approved").length;
   catalogSource.inventory = {

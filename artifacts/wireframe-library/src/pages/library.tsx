@@ -20,6 +20,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DiagramRenderer, downloadSVG } from "@/components/DiagramRenderer";
 import { useToast } from "@/hooks/use-toast";
 import GraphWorkspace from "@/components/GraphWorkspace";
+import KnowledgeBrowser from "@/components/KnowledgeBrowser";
 import { graphDocumentFromPlan, type EditableGraphDocument } from "@/lib/graph-document";
 import { decodeDiagramSnapshot, encodeDiagramSnapshot } from "@/lib/diagram-share";
 import {
@@ -498,6 +499,7 @@ export default function LibraryPage() {
 
         <TabsContent value="templates" className="space-y-6">
           <TemplatesBrowser />
+          {activeTab === "templates" && <KnowledgeBrowser templatesOnly />}
         </TabsContent>
 
         <TabsContent value="diagram">
@@ -529,7 +531,7 @@ export default function LibraryPage() {
         </TabsContent>
 
         <TabsContent value="sources">
-          {activeTab === "sources" && <SourcesBrowser />}
+          {activeTab === "sources" && <div className="space-y-10"><KnowledgeBrowser importEnabled /><SourcesBrowser /></div>}
         </TabsContent>
       </Tabs>
     </div>
