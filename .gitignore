@@ -47,3 +47,7 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Keep user-provided source assets (Figma kits, ZIPs, token bundles, briefs) under version control.
+# The platform-wide ignore list excludes attached_assets/*, which previously let task merges drop them.
+!attached_assets/*
