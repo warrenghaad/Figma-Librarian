@@ -14,6 +14,9 @@
     },
     {
       "path": "./lib/wireframe-librarian"
+    },
+    {
+      "path": "./lib/figma-importer"
     }
   ]
 }

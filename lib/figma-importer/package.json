@@ -1,18 +1,19 @@
 {
   "name": "@workspace/figma-importer",
   "version": "0.0.1",
+  "private": true,
+  "type": "module",
   "description": "Import Figma component libraries into the Librarian system",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
-    "build": "tsc",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@workspace/api-spec": "workspace:*",
     "@workspace/wireframe-librarian": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "~5.9.3"
+    "@types/node": "catalog:"
   }
 }

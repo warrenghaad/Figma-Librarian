@@ -92,8 +92,8 @@ router.post("/figma/import", async (req, res) => {
         family: mapping.family,
         tier: mapping.tier,
         shape: mapping.shape,
-        axes: mapping.axes || { a1: 0, a2: 0, a3: 2, a4: 0, a5: 1 },
-        maxAxes: mapping.maxAxes || { a1: 3, a2: 4, a3: 4, a4: 4, a5: 4 },
+        axes: { a1: 0, a2: 0, a3: 2, a4: 0, a5: 1, ...mapping.axes },
+        maxAxes: { a1: 3, a2: 4, a3: 4, a4: 4, a5: 4, ...mapping.maxAxes },
         figmaNodeId: mapping.figmaComponentId,
       })),
     };

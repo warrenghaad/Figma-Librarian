@@ -5,16 +5,25 @@
     "tsBuildInfoFile": ".tsbuildinfo",
     "outDir": "dist",
     "rootDir": "src",
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "exclude": ["src/**/*.test.ts"],
-  "include": ["src"],
+  "exclude": [
+    "src/**/*.test.ts"
+  ],
+  "include": [
+    "src"
+  ],
   "references": [
     {
       "path": "../../lib/db"
     },
     {
       "path": "../../lib/api-zod"
+    },
+    {
+      "path": "../../lib/figma-importer"
     }
   ]
 }

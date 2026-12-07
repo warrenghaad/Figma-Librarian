@@ -182,6 +182,9 @@ importers:
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
+      '@workspace/figma-importer':
+        specifier: workspace:*
+        version: link:../../lib/figma-importer
       '@workspace/wireframe-librarian':
         specifier: workspace:*
         version: link:../../lib/wireframe-librarian
@@ -679,6 +682,16 @@ importers:
       drizzle-kit:
         specifier: ^0.31.10
         version: 0.31.10
+
+  lib/figma-importer:
+    dependencies:
+      '@workspace/wireframe-librarian':
+        specifier: workspace:*
+        version: link:../wireframe-librarian
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 25.9.5
 
   lib/wireframe-librarian:
     devDependencies:

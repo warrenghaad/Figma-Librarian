@@ -84,7 +84,7 @@ export class FigmaExtractor {
       );
     }
 
-    return response.json();
+    return (await response.json()) as FigmaFileResponse;
   }
 
   async extractComponents(): Promise<FigmaComponentNode[]> {

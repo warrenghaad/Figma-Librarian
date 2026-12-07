@@ -1,6 +1,6 @@
 import { pgTable, text, timestamp, jsonb, serial, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
-import { z } from "zod";
+import { z } from "zod/v4";
 
 export const libraryRegistryTable = pgTable("library_registry", {
   id: serial("id").primaryKey(),
