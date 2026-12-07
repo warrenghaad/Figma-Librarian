@@ -23,6 +23,13 @@ All of the following are in scope:
 - Download as many Figma templates as possible. Intake does not wait for the user to supply file URLs; discover and acquire sources proactively.
 - Acquire from multiple sources in parallel, each downloading different parts, coordinated through a queue (respect per-source rate limits, resume, and retry rather than drop work).
 - Never delete or prune user assets.
+- Implemented as a continuous queue in the API server (development only): GitHub code search plus project seeds discover Figma file keys; 3 workers download a file's page list, then each page as a separate part, and assemble a whole-file snapshot in App Storage. State lives in Postgres (`acquisition_*` tables). Status: `GET /api/librarian/acquisition`; pause/resume: `POST /api/librarian/acquisition/{pause|resume}`. Env knobs: `ACQUISITION_WORKERS`, `FIGMA_CONCURRENCY`, `ACQUISITION_AUTOSTART=off`.
+- Acquired snapshots are not yet turned into reviewed knowledge entries; that semantic step is separate.
+
+## Git
+- `origin` = GitHub `warrenghaad/Figma-Librarian` (`main`). This project is the primary repo.
+- `dirac` (`warrenghaad/Dirac-the-Cobber`) is fetch-only; its branches were merged here. The FigJam workflow workbench from Dirac lives in `workflow_system/`.
+- `attached_assets/*` is un-ignored in `.gitignore` so user source assets stay tracked.
 
 ## Structure
 - `docs/wireframe-library/SPEC.md` — design-logic spec (includes the agent-originated tier/axis encoding). v0.2.0

@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AcquisitionStatus,
   ApiError,
   DiagramPlan,
   HealthStatus,
@@ -62,6 +63,142 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAcquisitionStatusUrl = () => {
+
+
+
+
+  return `/api/librarian/acquisition`
+}
+
+export const getAcquisitionStatus = async ( options?: RequestInit): Promise<AcquisitionStatus> => {
+
+  return customFetch<AcquisitionStatus>(getGetAcquisitionStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAcquisitionStatusQueryKey = () => {
+    return [
+    `/api/librarian/acquisition`
+    ] as const;
+    }
+
+
+export const getGetAcquisitionStatusQueryOptions = <TData = Awaited<ReturnType<typeof getAcquisitionStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAcquisitionStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAcquisitionStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAcquisitionStatus>>> = ({ signal }) => getAcquisitionStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAcquisitionStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAcquisitionStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getAcquisitionStatus>>>
+export type GetAcquisitionStatusQueryError = ErrorType<unknown>
+
+
+
+export function useGetAcquisitionStatus<TData = Awaited<ReturnType<typeof getAcquisitionStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAcquisitionStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAcquisitionStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getControlAcquisitionUrl = (action: 'pause' | 'resume',) => {
+
+
+
+
+  return `/api/librarian/acquisition/${action}`
+}
+
+export const controlAcquisition = async (action: 'pause' | 'resume', options?: RequestInit): Promise<AcquisitionStatus> => {
+
+  return customFetch<AcquisitionStatus>(getControlAcquisitionUrl(action),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getControlAcquisitionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof controlAcquisition>>, TError,{action: 'pause' | 'resume'}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof controlAcquisition>>, TError,{action: 'pause' | 'resume'}, TContext> => {
+
+const mutationKey = ['controlAcquisition'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof controlAcquisition>>, {action: 'pause' | 'resume'}> = (props) => {
+          const {action} = props ?? {};
+
+          return  controlAcquisition(action,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ControlAcquisitionMutationResult = NonNullable<Awaited<ReturnType<typeof controlAcquisition>>>
+
+    export type ControlAcquisitionMutationError = ErrorType<unknown>
+
+    export const useControlAcquisition = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof controlAcquisition>>, TError,{action: 'pause' | 'resume'}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof controlAcquisition>>,
+        TError,
+        {action: 'pause' | 'resume'},
+        TContext
+      > => {
+      return useMutation(getControlAcquisitionMutationOptions(options));
+    }
 
 export const getGetKnowledgeUrl = () => {
 

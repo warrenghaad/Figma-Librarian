@@ -7,6 +7,26 @@
  */
 export interface KnowledgePayload { [key: string]: unknown }
 
+export type AcquisitionStatusSources = {[key: string]: number};
+
+export type AcquisitionStatusParts = {[key: string]: number};
+
+export type AcquisitionStatusDiscoveryItem = { [key: string]: unknown };
+
+export type AcquisitionStatusRecentItem = { [key: string]: unknown };
+
+export interface AcquisitionStatus {
+  enabled: boolean;
+  paused: boolean;
+  workers: number;
+  /** @nullable */
+  figmaBackoffUntil?: string | null;
+  sources: AcquisitionStatusSources;
+  parts: AcquisitionStatusParts;
+  discovery: AcquisitionStatusDiscoveryItem[];
+  recent: AcquisitionStatusRecentItem[];
+}
+
 export type KnowledgeImportInputDomain = typeof KnowledgeImportInputDomain[keyof typeof KnowledgeImportInputDomain];
 
 

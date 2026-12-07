@@ -27,34 +27,59 @@ export async function readEvidence(ref: string) {
   return bytes;
 }
 export class FigmaRateLimit extends Error {
-  constructor(public retryAt: string) { super(`Figma rate limit; retry after ${retryAt}`); }
+  constructor(public retryAt: string, public detail: { planTier?: string | null; limitType?: string | null } = {}) {
+    super(`Figma rate limit; retry after ${retryAt}${detail.planTier ? ` (plan tier ${detail.planTier}, ${detail.limitType ?? "unknown"} limit)` : ""}`);
+  }
 }
+const GLOBAL_BACKOFF_CAP_MS = 10 * 60_000;
+// Shared Figma limiter: a few requests may be in flight at once (different
+// parts of different files), request starts are spaced, and a 429 pauses all
+// callers until Figma's retry time.
+const maxConcurrent = Math.max(1, Number(process.env.FIGMA_CONCURRENCY ?? 3) || 3);
+const startSpacingMs = 400;
+let inFlight = 0;
+let nextStartAt = 0;
 let nextRequestAt = 0;
-let requestQueue = Promise.resolve();
-export function figmaRead(endpoint: string): Promise<any> {
-  const run = requestQueue.then(async () => {
+const waiters: (() => void)[] = [];
+async function acquireSlot() {
+  if (inFlight >= maxConcurrent) await new Promise<void>(r => waiters.push(r));
+  inFlight++;
+  const wait = nextStartAt - Date.now();
+  nextStartAt = Math.max(Date.now(), nextStartAt) + startSpacingMs;
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+}
+function releaseSlot() { inFlight--; waiters.shift()?.(); }
+export const figmaBackoffUntil = () => (nextRequestAt > Date.now() ? new Date(nextRequestAt).toISOString() : null);
+export async function figmaRead(endpoint: string): Promise<any> {
+  await acquireSlot();
+  try {
     const token = process.env.FIGMA_ACCESS_TOKEN;
     if (!token) throw new Error("FIGMA_ACCESS_TOKEN is not configured");
     if (nextRequestAt > Date.now()) await new Promise(r => setTimeout(r, Math.min(1000, nextRequestAt - Date.now())));
     if (nextRequestAt > Date.now() + 1000) throw new FigmaRateLimit(new Date(nextRequestAt).toISOString());
     const response = await fetch(`https://api.figma.com/v1${endpoint}`, {
-      headers: { "X-Figma-Token": token }, signal: AbortSignal.timeout(120000),
+      headers: { "X-Figma-Token": token }, signal: AbortSignal.timeout(180000),
     });
-    nextRequestAt = Date.now() + 500;
     if (response.status === 429) {
       const header = response.headers.get("retry-after") ?? "60";
       const seconds = Number(header);
-      nextRequestAt = Number.isFinite(seconds) ? Date.now() + Math.max(1, seconds) * 1000 : Math.max(Date.now() + 60000, Date.parse(header) || 0);
-      throw new FigmaRateLimit(new Date(nextRequestAt).toISOString());
+      const until = Number.isFinite(seconds) ? Date.now() + Math.max(1, seconds) * 1000 : Math.max(Date.now() + 60000, Date.parse(header) || 0);
+      // Figma budgets depend on the plan that owns the file. A long wait (days)
+      // is that file's budget, not a reason to stop every other download.
+      if (until - Date.now() <= GLOBAL_BACKOFF_CAP_MS) nextRequestAt = until;
+      throw new FigmaRateLimit(new Date(until).toISOString(), {
+        planTier: response.headers.get("x-figma-plan-tier"), limitType: response.headers.get("x-figma-rate-limit-type"),
+      });
     }
     if (!response.ok) {
       const data = await response.json().catch(() => ({})) as { err?: string };
-      throw new Error(`Figma HTTP ${response.status}: ${String(data.err ?? "Request failed").slice(0, 150)}`);
+      throw new FigmaHttpError(response.status, `Figma HTTP ${response.status}: ${String(data.err ?? "Request failed").slice(0, 150)}`);
     }
-    return response.json();
-  });
-  requestQueue = run.then(() => undefined, () => undefined);
-  return run;
+    return await response.json();
+  } finally { releaseSlot(); }
+}
+export class FigmaHttpError extends Error {
+  constructor(public status: number, message: string) { super(message); }
 }
 export async function cachePreview(fileKey: string, nodeId: string) {
   const data = await figmaRead(`/images/${fileKey}?ids=${encodeURIComponent(nodeId)}&format=png&scale=0.5`);

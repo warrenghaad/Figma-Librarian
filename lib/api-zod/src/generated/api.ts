@@ -8,6 +8,34 @@
 import * as zod from 'zod';
 
 
+export const GetAcquisitionStatusResponse = zod.object({
+  "enabled": zod.boolean(),
+  "paused": zod.boolean(),
+  "workers": zod.number(),
+  "figmaBackoffUntil": zod.string().nullish(),
+  "sources": zod.record(zod.string(), zod.number()),
+  "parts": zod.record(zod.string(), zod.number()),
+  "discovery": zod.array(zod.record(zod.string(), zod.unknown())),
+  "recent": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+export const ControlAcquisitionParams = zod.object({
+  "action": zod.enum(['pause', 'resume'])
+})
+
+export const ControlAcquisitionResponse = zod.object({
+  "enabled": zod.boolean(),
+  "paused": zod.boolean(),
+  "workers": zod.number(),
+  "figmaBackoffUntil": zod.string().nullish(),
+  "sources": zod.record(zod.string(), zod.number()),
+  "parts": zod.record(zod.string(), zod.number()),
+  "discovery": zod.array(zod.record(zod.string(), zod.unknown())),
+  "recent": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
 export const GetKnowledgeResponse = zod.record(zod.string(), zod.unknown())
 
 

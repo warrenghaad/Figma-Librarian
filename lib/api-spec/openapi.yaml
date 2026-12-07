@@ -13,6 +13,31 @@ tags:
   - name: librarian
     description: Tiered wireframe library librarian (need → diagram plan)
 paths:
+  /librarian/acquisition:
+    get:
+      operationId: getAcquisitionStatus
+      tags: [librarian]
+      responses:
+        "200":
+          description: Automated source acquisition queue status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AcquisitionStatus" }
+  /librarian/acquisition/{action}:
+    post:
+      operationId: controlAcquisition
+      tags: [librarian]
+      parameters:
+        - in: path
+          name: action
+          required: true
+          schema: { type: string, enum: [pause, resume] }
+      responses:
+        "200":
+          description: Updated acquisition status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AcquisitionStatus" }
   /librarian/knowledge:
     get:
       operationId: getKnowledge
@@ -224,6 +249,22 @@ components:
     KnowledgePayload:
       type: object
       additionalProperties: true
+    AcquisitionStatus:
+      type: object
+      required: [enabled, paused, workers, sources, parts, discovery, recent]
+      properties:
+        enabled: { type: boolean }
+        paused: { type: boolean }
+        workers: { type: integer }
+        figmaBackoffUntil: { type: [string, "null"] }
+        sources: { type: object, additionalProperties: { type: integer } }
+        parts: { type: object, additionalProperties: { type: integer } }
+        discovery:
+          type: array
+          items: { type: object, additionalProperties: true }
+        recent:
+          type: array
+          items: { type: object, additionalProperties: true }
     KnowledgeImportInput:
       type: object
       required: [url, domain]

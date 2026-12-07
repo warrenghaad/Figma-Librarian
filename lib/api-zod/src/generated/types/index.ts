@@ -6,6 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './acquisitionStatus';
+export * from './acquisitionStatusDiscoveryItem';
+export * from './acquisitionStatusParts';
+export * from './acquisitionStatusRecentItem';
+export * from './acquisitionStatusSources';
 export * from './apiError';
 export * from './axisCoords';
 export * from './diagramPlan';
