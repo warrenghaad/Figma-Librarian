@@ -1,109 +1,131 @@
-import { Manifest, ManifestComponent, ManifestTokens } from "@workspace/wireframe-librarian";
+/**
+ * Data types for the Figma import pipeline.
+ * Every requirement ID (FI-xx) refers to docs/requirements/figma-import.md.
+ */
+import type { AxisCoords, Manifest } from "@workspace/wireframe-librarian";
 
-export interface FigmaImportConfig {
-  figmaFileId: string;
-  figmaAccessToken: string;
-  organization: string;
-  libraryName: string;
+/* ------------------------------------------------------------------ */
+/* Figma REST API shapes (only the fields this importer reads)         */
+/* ------------------------------------------------------------------ */
+
+export interface FigmaColor {
+  r: number;
+  g: number;
+  b: number;
+  a?: number;
 }
 
-export interface FigmaComponentNode {
-  id: string;
-  name: string;
+export interface FigmaPaint {
   type: string;
-  description?: string;
-  componentSet?: string;
-  /** Map of variant key -> value */
-  variantProperties?: Record<string, string>;
-  /** Child components/frames */
-  children?: FigmaComponentNode[];
-  /** Design tokens: fills, strokes, etc */
-  fills?: FigmaFill[];
-  strokes?: FigmaStroke[];
-  width?: number;
-  height?: number;
-}
-
-export interface FigmaFill {
-  type: "SOLID" | "GRADIENT" | "IMAGE" | "VIDEO";
-  color?: { r: number; g: number; b: number; a: number };
+  visible?: boolean;
+  color?: FigmaColor;
   opacity?: number;
 }
 
-export interface FigmaStroke {
-  type: "SOLID" | "GRADIENT" | "IMAGE" | "VIDEO";
-  color?: { r: number; g: number; b: number; a: number };
+export interface FigmaNode {
+  id: string;
+  name: string;
+  type: string;
+  visible?: boolean;
+  children?: FigmaNode[];
+  fills?: FigmaPaint[];
+  strokes?: FigmaPaint[];
+  /** Figma puts strokeWeight on the node, not on each stroke paint. */
   strokeWeight?: number;
-  strokeAlign?: string;
+  absoluteBoundingBox?: { x: number; y: number; width: number; height: number };
+  /** Present on INSTANCE nodes; never used to select components (FI-04). */
+  componentId?: string;
+}
+
+/** Response of GET https://api.figma.com/v1/files/:key */
+export interface FigmaFile {
+  name: string;
+  document: FigmaNode;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pipeline shapes                                                     */
+/* ------------------------------------------------------------------ */
+
+/** One variant (a COMPONENT inside a COMPONENT_SET). FI-05 */
+export interface SourceVariant {
+  nodeId: string;
+  name: string;
+  properties: Record<string, string>;
+}
+
+/** One importable component: a standalone COMPONENT or a COMPONENT_SET. FI-03 */
+export interface SourceComponent {
+  nodeId: string;
+  name: string;
+  kind: "component" | "component-set";
+  /** Page name followed by the names of enclosing frames/sections, outermost first. */
+  path: string[];
+  width: number;
+  height: number;
+  fills: FigmaPaint[];
+  strokeWeight: number | null;
+  variants: SourceVariant[];
+}
+
+export type Shape = "ellipse" | "arrow" | "container" | "rounded-rect" | "rectangle";
+
+/** Which classification came from a rule and which fell back to the default. FI-09 */
+export interface RuleMatches {
+  family: boolean;
+  tier: boolean;
+  shape: boolean;
 }
 
 export interface ComponentMapping {
-  figmaComponentId: string;
-  figmaComponentName: string;
-  /** Inferred manifest component ID */
+  figmaNodeId: string;
+  figmaName: string;
   manifestComponentId: string;
-  /** Semantic classification */
   family: string;
   tier: number;
-  shape: string;
-  /** Extracted axis defaults */
-  axes?: {
-    a1?: number; // shape semantics
-    a2?: number; // color
-    a3?: number; // size
-    a4?: number; // stroke
-    a5?: number; // label density
-  };
-  maxAxes?: {
-    a1?: number;
-    a2?: number;
-    a3?: number;
-    a4?: number;
-    a5?: number;
-  };
-  /** Variants found in Figma */
-  variants?: VariantMapping[];
-}
-
-export interface VariantMapping {
-  variantKey: string;
-  axisOverrides?: Partial<Record<string, number>>;
-  description?: string;
+  shape: Shape;
+  axes: AxisCoords;
+  maxAxes: AxisCoords;
+  variants: SourceVariant[];
+  matched: RuleMatches;
 }
 
 export interface ExtractedTokens {
+  /** token name -> lowercase #rrggbb */
   colors: Record<string, string>;
+  /** token name -> width in px (rounded) */
   sizes: Record<string, number>;
+  /** token name -> stroke weight in px */
   strokes: Record<string, number>;
-  typography?: Record<string, unknown>;
+}
+
+export interface ValidationResult {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+}
+
+export interface ImportOptions {
+  figmaFileKey: string;
+  organization: string;
+  libraryName?: string;
+  /** ISO timestamp; injected so results are reproducible in tests. */
+  now: string;
 }
 
 export interface ImportResult {
   organization: string;
   libraryName: string;
-  figmaFileId: string;
+  figmaFileKey: string;
   timestamp: string;
   manifest: Manifest;
   componentMappings: ComponentMapping[];
   tokens: ExtractedTokens;
-  extractedMetadata: {
+  summary: {
     totalComponents: number;
     totalVariants: number;
+    instancesSkipped: number;
     unmappedComponents: string[];
   };
-}
-
-export interface LibrarianRegistry {
-  id: string;
-  organization: string;
-  libraryName: string;
-  manifest: Manifest;
-  componentMappings: ComponentMapping[];
-  createdAt: string;
-  updatedAt: string;
-  figmaFileId: string;
-  /** Which axes this org has activated */
-  enabledAxes: ("a1" | "a2" | "a3" | "a4" | "a5")[];
-  /** Customization rules per organization */
-  customRules?: Record<string, unknown>;
+  validation: ValidationResult;
 }

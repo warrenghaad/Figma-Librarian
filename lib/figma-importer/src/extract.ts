@@ -1,189 +1,138 @@
-import { FigmaComponentNode, FigmaImportConfig, ExtractedTokens } from "./types";
+/**
+ * Reading a Figma file: the one network call (FI-02) and the pure walk that
+ * selects components (FI-03, FI-04) and variants (FI-05).
+ */
+import type { FigmaFile, FigmaNode, SourceComponent, SourceVariant } from "./types";
 
-export interface FigmaFileResponse {
-  document: {
-    id: string;
-    name: string;
-    type: string;
-    children: FigmaNode[];
-  };
-  components: Record<string, FigmaComponentDefinition>;
-  styles: Record<string, FigmaStyle>;
+export const FIGMA_API_BASE = "https://api.figma.com/v1";
+
+/** FI-01: accept a raw file key or any figma.com file/design/board URL. */
+export function parseFigmaFileKey(input: string): string {
+  const trimmed = input.trim();
+  if (/^[A-Za-z0-9]{6,}$/.test(trimmed)) return trimmed;
+
+  let url: URL;
+  try {
+    url = new URL(trimmed);
+  } catch {
+    throw new Error(`Not a Figma file key or URL: "${input}"`);
+  }
+  if (!/(^|\.)figma\.com$/.test(url.hostname)) {
+    throw new Error(`Not a figma.com URL: "${input}"`);
+  }
+  const parts = url.pathname.split("/").filter(Boolean);
+  const kindIndex = parts.findIndex((p) => ["file", "design", "board", "proto"].includes(p));
+  if (kindIndex === -1 || !parts[kindIndex + 1]) {
+    throw new Error(`No file key in Figma URL: "${input}"`);
+  }
+  // Branch URLs: /design/:fileKey/branch/:branchKey/... -> the branch key is the file to read.
+  if (parts[kindIndex + 2] === "branch" && parts[kindIndex + 3]) return parts[kindIndex + 3];
+  return parts[kindIndex + 1];
 }
 
-export interface FigmaNode {
-  id: string;
-  name: string;
-  type: string;
-  visible?: boolean;
-  componentId?: string;
-  children?: FigmaNode[];
-  fills?: Array<{
-    type: string;
-    color?: { r: number; g: number; b: number; a: number };
-    opacity?: number;
-  }>;
-  strokes?: Array<{
-    type: string;
-    strokeWeight?: number;
-    color?: { r: number; g: number; b: number; a: number };
-  }>;
-  width?: number;
-  height?: number;
-}
-
-export interface FigmaComponentDefinition {
-  key: string;
-  file_key: string;
-  node_id: string;
-  thumbnail_url: string;
-  name: string;
-  description: string;
-  created_at: string;
-  updated_at: string;
-  user: { id: string; handle: string };
-  containing_frame: { nodeId: string; name: string };
-  containing_page: { nodeId: string; name: string };
-}
-
-export interface FigmaStyle {
-  key: string;
-  file_key: string;
-  node_id: string;
-  style_type: string;
-  thumbnail_url: string;
-  name: string;
-  description: string;
-  created_at: string;
-  updated_at: string;
-  user: { id: string; handle: string };
-  sort_position: string;
-}
-
-export class FigmaExtractor {
-  private config: FigmaImportConfig;
-  private baseUrl = "https://api.figma.com/v1";
-
-  constructor(config: FigmaImportConfig) {
-    this.config = config;
-  }
-
-  async fetchFile(): Promise<FigmaFileResponse> {
-    const response = await fetch(
-      `${this.baseUrl}/files/${this.config.figmaFileId}`,
-      {
-        headers: {
-          "X-Figma-Token": this.config.figmaAccessToken,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(
-        `Figma API error: ${response.status} ${response.statusText}`
-      );
-    }
-
-    return (await response.json()) as FigmaFileResponse;
-  }
-
-  async extractComponents(): Promise<FigmaComponentNode[]> {
-    const file = await this.fetchFile();
-    const components: FigmaComponentNode[] = [];
-
-    const walk = (nodes: FigmaNode[]) => {
-      for (const node of nodes) {
-        if (node.type === "COMPONENT" || node.componentId) {
-          components.push(this.nodeToComponentNode(node));
-        }
-        if (node.children) {
-          walk(node.children);
-        }
-      }
-    };
-
-    walk(file.document.children);
-    return components;
-  }
-
-  async extractTokens(): Promise<ExtractedTokens> {
-    const file = await this.fetchFile();
-    const colors: Record<string, string> = {};
-    const sizes: Record<string, number> = {};
-    const strokes: Record<string, number> = {};
-
-    this.collectTokens(file.document.children, colors, sizes, strokes);
-
-    return { colors, sizes, strokes };
-  }
-
-  private nodeToComponentNode(node: FigmaNode): FigmaComponentNode {
-    return {
-      id: node.id,
-      name: node.name,
-      type: node.type,
-      children: node.children?.map((c) => this.nodeToComponentNode(c)),
-      fills: node.fills?.map((f) => ({
-        type: f.type as any,
-        color: f.color,
-        opacity: f.opacity,
-      })),
-      strokes: node.strokes?.map((s) => ({
-        type: s.type as any,
-        color: s.color,
-        strokeWeight: s.strokeWeight,
-      })),
-      width: node.width,
-      height: node.height,
-    };
-  }
-
-  private collectTokens(
-    nodes: FigmaNode[],
-    colors: Record<string, string>,
-    sizes: Record<string, number>,
-    strokes: Record<string, number>
+export class FigmaApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
   ) {
-    for (const node of nodes) {
-      if (node.fills) {
-        for (const fill of node.fills) {
-          if (fill.type === "SOLID" && fill.color) {
-            const hex = this.rgbToHex(fill.color);
-            const key = `color-${node.name.toLowerCase().replace(/\s+/g, "-")}`;
-            colors[key] = hex;
-          }
-        }
-      }
+    super(message);
+    this.name = "FigmaApiError";
+  }
+}
 
-      if (node.width && node.height) {
-        const sizeKey = `size-${node.name.toLowerCase().replace(/\s+/g, "-")}`;
-        sizes[sizeKey] = Math.round(node.width);
-      }
+export type FetchLike = (
+  url: string,
+  init: { headers: Record<string, string> },
+) => Promise<{ ok: boolean; status: number; statusText: string; json(): Promise<unknown> }>;
 
-      if (node.strokes) {
-        for (const stroke of node.strokes) {
-          if (stroke.strokeWeight) {
-            const key = `stroke-${node.name.toLowerCase().replace(/\s+/g, "-")}`;
-            strokes[key] = stroke.strokeWeight;
-          }
-        }
-      }
+/** FI-02: exactly one GET per import. `fetchImpl` is injected so tests never reach the network. */
+export async function fetchFigmaFile(args: {
+  fileKey: string;
+  accessToken: string;
+  fetchImpl?: FetchLike;
+}): Promise<FigmaFile> {
+  if (!args.accessToken) throw new Error("A Figma access token is required");
+  const doFetch = args.fetchImpl ?? (globalThis.fetch as unknown as FetchLike);
+  const res = await doFetch(`${FIGMA_API_BASE}/files/${encodeURIComponent(args.fileKey)}`, {
+    headers: { "X-Figma-Token": args.accessToken },
+  });
+  if (!res.ok) {
+    throw new FigmaApiError(res.status, `Figma API error: ${res.status} ${res.statusText}`);
+  }
+  return assertFigmaFile(await res.json());
+}
 
-      if (node.children) {
-        this.collectTokens(node.children, colors, sizes, strokes);
-      }
+/** FI-02: reject anything that is not shaped like a Figma file before walking it. */
+export function assertFigmaFile(value: unknown): FigmaFile {
+  const v = value as Partial<FigmaFile> | null;
+  if (!v || typeof v !== "object" || !v.document || !Array.isArray(v.document.children)) {
+    throw new Error("Response is not a Figma file (missing document.children)");
+  }
+  return { name: typeof v.name === "string" ? v.name : "", document: v.document };
+}
+
+/** FI-05: "Size=Large, State=Hover" -> { Size: "Large", State: "Hover" }. Parts without "=" are ignored. */
+export function parseVariantName(name: string): Record<string, string> {
+  const props: Record<string, string> = {};
+  for (const part of name.split(",")) {
+    const eq = part.indexOf("=");
+    if (eq <= 0) continue;
+    const key = part.slice(0, eq).trim();
+    const value = part.slice(eq + 1).trim();
+    if (key) props[key] = value;
+  }
+  return props;
+}
+
+function toSource(node: FigmaNode, path: string[], kind: SourceComponent["kind"]): SourceComponent {
+  const sizeNode = kind === "component-set" ? (node.children?.find((c) => c.type === "COMPONENT") ?? node) : node;
+  const box = sizeNode.absoluteBoundingBox;
+  const variants: SourceVariant[] =
+    kind === "component-set"
+      ? (node.children ?? [])
+          .filter((c) => c.type === "COMPONENT")
+          .map((c) => ({ nodeId: c.id, name: c.name, properties: parseVariantName(c.name) }))
+      : [];
+  return {
+    nodeId: node.id,
+    name: node.name,
+    kind,
+    path,
+    width: box?.width ?? 0,
+    height: box?.height ?? 0,
+    fills: sizeNode.fills ?? [],
+    strokeWeight: sizeNode.strokes && sizeNode.strokes.length > 0 ? (sizeNode.strokeWeight ?? null) : null,
+    variants,
+  };
+}
+
+/**
+ * FI-03 / FI-04: walk the document in order and return every COMPONENT_SET and every
+ * COMPONENT that is not inside a COMPONENT_SET. INSTANCE nodes are counted, never returned,
+ * and the walk does not descend into components or instances.
+ */
+export function collectComponents(file: FigmaFile): { components: SourceComponent[]; instancesSkipped: number } {
+  const components: SourceComponent[] = [];
+  let instancesSkipped = 0;
+
+  const walk = (node: FigmaNode, path: string[]) => {
+    switch (node.type) {
+      case "COMPONENT_SET":
+        components.push(toSource(node, path, "component-set"));
+        return;
+      case "COMPONENT":
+        components.push(toSource(node, path, "component"));
+        return;
+      case "INSTANCE":
+        instancesSkipped++;
+        return;
+      default:
+        for (const child of node.children ?? []) walk(child, [...path, node.name]);
     }
-  }
+  };
 
-  private rgbToHex(color: { r: number; g: number; b: number }): string {
-    return (
-      "#" +
-      [color.r, color.g, color.b]
-        .map((x) => {
-          const hex = Math.round(x * 255).toString(16);
-          return hex.length === 1 ? "0" + hex : hex;
-        })
-        .join("")
-    );
+  for (const page of file.document.children ?? []) {
+    for (const child of page.children ?? []) walk(child, [page.name]);
   }
+  return { components, instancesSkipped };
 }

@@ -1,0 +1,127 @@
+{
+  "name": "Fixture Design System",
+  "document": {
+    "id": "0:0",
+    "name": "Document",
+    "type": "DOCUMENT",
+    "children": [
+      {
+        "id": "1:0",
+        "name": "Tier 1 - Primitives",
+        "type": "CANVAS",
+        "children": [
+          {
+            "id": "1:1",
+            "name": "Button",
+            "type": "COMPONENT_SET",
+            "children": [
+              {
+                "id": "1:2",
+                "name": "Size=Small, State=Default",
+                "type": "COMPONENT",
+                "absoluteBoundingBox": { "x": 0, "y": 0, "width": 96, "height": 32 },
+                "fills": [{ "type": "SOLID", "color": { "r": 0, "g": 0.4, "b": 0.8, "a": 1 } }],
+                "strokes": [{ "type": "SOLID", "color": { "r": 0, "g": 0, "b": 0, "a": 1 } }],
+                "strokeWeight": 1
+              },
+              {
+                "id": "1:3",
+                "name": "Size=Large, State=Default",
+                "type": "COMPONENT",
+                "absoluteBoundingBox": { "x": 0, "y": 40, "width": 160, "height": 48 },
+                "fills": [{ "type": "SOLID", "color": { "r": 0, "g": 0.4, "b": 0.8, "a": 1 } }]
+              }
+            ]
+          },
+          {
+            "id": "1:4",
+            "name": "Circle Avatar",
+            "type": "COMPONENT",
+            "absoluteBoundingBox": { "x": 200, "y": 0, "width": 40, "height": 40 },
+            "fills": [{ "type": "SOLID", "color": { "r": 0.9, "g": 0.9, "b": 0.9, "a": 1 } }]
+          },
+          {
+            "id": "1:5",
+            "name": "Arrow Connector",
+            "type": "COMPONENT",
+            "absoluteBoundingBox": { "x": 260, "y": 0, "width": 120, "height": 8 },
+            "fills": [],
+            "strokes": [{ "type": "SOLID", "color": { "r": 0, "g": 0, "b": 0, "a": 1 } }],
+            "strokeWeight": 2
+          },
+          {
+            "id": "1:6",
+            "name": "Square Icon",
+            "type": "COMPONENT",
+            "absoluteBoundingBox": { "x": 400, "y": 0, "width": 24, "height": 24 },
+            "fills": [{ "type": "SOLID", "visible": false, "color": { "r": 1, "g": 0, "b": 0, "a": 1 } }]
+          }
+        ]
+      },
+      {
+        "id": "2:0",
+        "name": "Screens",
+        "type": "CANVAS",
+        "children": [
+          {
+            "id": "2:1",
+            "name": "Tier 3 - Organisms",
+            "type": "FRAME",
+            "children": [
+              {
+                "id": "2:2",
+                "name": "Header",
+                "type": "COMPONENT",
+                "absoluteBoundingBox": { "x": 0, "y": 0, "width": 1200, "height": 64 },
+                "fills": [{ "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }],
+                "children": [
+                  { "id": "2:3", "name": "Button", "type": "INSTANCE", "componentId": "1:2" }
+                ]
+              },
+              { "id": "2:4", "name": "Button", "type": "INSTANCE", "componentId": "1:3" },
+              { "id": "2:5", "name": "Circle Avatar", "type": "INSTANCE", "componentId": "1:4" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "3:0",
+        "name": "Diagram parts",
+        "type": "CANVAS",
+        "children": [
+          {
+            "id": "3:1",
+            "name": "Entity Card - Selected",
+            "type": "COMPONENT",
+            "absoluteBoundingBox": { "x": 0, "y": 0, "width": 200, "height": 120 },
+            "fills": [{ "type": "SOLID", "color": { "r": 0.2, "g": 0.6, "b": 0.2, "a": 1 } }]
+          },
+          {
+            "id": "3:2",
+            "name": "Task Step",
+            "type": "COMPONENT",
+            "absoluteBoundingBox": { "x": 0, "y": 200, "width": 180, "height": 72 }
+          },
+          {
+            "id": "3:3",
+            "name": "Widget",
+            "type": "COMPONENT",
+            "absoluteBoundingBox": { "x": 0, "y": 300, "width": 100, "height": 80 }
+          },
+          {
+            "id": "3:4",
+            "name": "Badge",
+            "type": "COMPONENT",
+            "absoluteBoundingBox": { "x": 0, "y": 400, "width": 48, "height": 20 }
+          },
+          {
+            "id": "3:5",
+            "name": "Badge",
+            "type": "COMPONENT",
+            "absoluteBoundingBox": { "x": 60, "y": 400, "width": 48, "height": 20 }
+          }
+        ]
+      }
+    ]
+  }
+}
