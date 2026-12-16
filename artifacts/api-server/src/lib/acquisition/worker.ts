@@ -3,7 +3,8 @@ import { db } from "@workspace/db";
 import { figmaRead, saveEvidence, readEvidence, FigmaRateLimit, FigmaHttpError, figmaBackoffUntil } from "../figma-evidence";
 import { inventory } from "../figma-structure";
 import { logger } from "../logger";
-import { ensureDiscoveryQueries, runDiscoveryStep, seedKnownSources } from "./discovery";
+import { ensureDiscoveryQueries, runDiscoveryStep, seedKnownSources, seedConfiguredFiles, githubDiscoveryEnabled } from "./discovery";
+import { acquisitionScope, assembleDocument, readyForDevNodes, READY_FOR_DEV_DEPTH, NOTHING_READY_RECHECK_MS } from "./ready-for-dev";
 
 /**
  * Continuous acquisition queue.
@@ -11,6 +12,8 @@ import { ensureDiscoveryQueries, runDiscoveryStep, seedKnownSources } from "./di
  *  - Several download workers run in parallel. Each claims a different unit of
  *    work (a file outline or one page of a file) with SKIP LOCKED, so different
  *    parts of different files download at the same time.
+ *  - ACQUISITION_SCOPE=ready-for-dev downloads only frames and sections
+ *    marked Ready for dev in Dev Mode, instead of whole pages.
  *  - When every page of a file is stored, the file is assembled into one
  *    immutable snapshot and inventoried.
  * All Figma calls share one limiter; 429 responses pause every worker.
@@ -45,11 +48,24 @@ async function claimSource() {
   return rows[0] as any | undefined;
 }
 
-/** Step 1: page list and version, without node trees (cheap). */
+/**
+ * Step 1: list the parts to download, plus the file version (cheap).
+ * Scope "all": one part per page. Scope "ready-for-dev": one part per frame or
+ * section marked Ready for dev; a file with none is checked again later.
+ */
 async function outline(src: any) {
   try {
-    const doc = await figmaRead(`/files/${src.file_key}?depth=1`);
-    const pages = (doc.document?.children ?? []) as { id: string; name: string }[];
+    const scope = acquisitionScope();
+    const doc = await figmaRead(`/files/${src.file_key}?depth=${scope === "ready-for-dev" ? READY_FOR_DEV_DEPTH : 1}`);
+    const pages = scope === "ready-for-dev"
+      ? readyForDevNodes(doc.document).map(n => ({ id: n.id, name: n.pageName }))
+      : (doc.document?.children ?? []) as { id: string; name: string }[];
+    if (scope === "ready-for-dev" && pages.length === 0) {
+      await db.execute(sql`UPDATE acquisition_sources SET status = 'discovered', name = ${doc.name}, attempts = 0,
+        last_error = 'Nothing marked Ready for dev yet', next_attempt_at = ${new Date(Date.now() + NOTHING_READY_RECHECK_MS)}, updated_at = now()
+        WHERE file_key = ${src.file_key}`);
+      return;
+    }
     await db.transaction(async tx => {
       await tx.execute(sql`DELETE FROM acquisition_parts WHERE file_key = ${src.file_key}`);
       for (const p of pages) await tx.execute(sql`INSERT INTO acquisition_parts (file_key, page_id, page_name) VALUES (${src.file_key}, ${p.id}, ${p.name})`);
@@ -99,10 +115,10 @@ async function assembleIfComplete(fileKey: string) {
   const src = rows[0] as any;
   if (!src) return;
   try {
-    const parts = (await db.execute(sql`SELECT page_id, snapshot_ref FROM acquisition_parts WHERE file_key = ${fileKey} ORDER BY id`)).rows as any[];
-    const children = [];
-    for (const p of parts) children.push(JSON.parse((await readEvidence(p.snapshot_ref)).toString()));
-    const document = { id: "0:0", name: "Document", type: "DOCUMENT", children };
+    const parts = (await db.execute(sql`SELECT page_id, page_name, snapshot_ref FROM acquisition_parts WHERE file_key = ${fileKey} ORDER BY id`)).rows as any[];
+    const loaded = [];
+    for (const p of parts) loaded.push({ pageName: p.page_name as string | null, node: JSON.parse((await readEvidence(p.snapshot_ref)).toString()) });
+    const document = assembleDocument(loaded);
     const snapshot = { name: src.name, version: src.version, lastModified: src.last_modified, document };
     const ref = await saveEvidence(Buffer.from(JSON.stringify(snapshot)), "application/json");
     const found = inventory(document);
@@ -145,13 +161,14 @@ export async function startAcquisition() {
   await db.execute(sql`UPDATE acquisition_sources SET status = 'discovered' WHERE status = 'outlining'`);
   await db.execute(sql`UPDATE acquisition_sources SET status = 'downloading' WHERE status = 'assembling'`);
   await seedKnownSources();
-  await ensureDiscoveryQueries();
+  await seedConfiguredFiles();
+  if (githubDiscoveryEnabled()) await ensureDiscoveryQueries();
   // Pages finished before a restart may still need assembly.
   const pending = (await db.execute(sql`SELECT file_key FROM acquisition_sources WHERE status = 'downloading'`)).rows as any[];
   for (const p of pending) await assembleIfComplete(p.file_key);
   for (let i = 0; i < WORKERS; i++) void downloadWorker();
-  void discoveryLoop();
-  logger.info({ workers: WORKERS }, "Source acquisition started");
+  if (githubDiscoveryEnabled()) void discoveryLoop();
+  logger.info({ workers: WORKERS, scope: acquisitionScope(), githubDiscovery: githubDiscoveryEnabled() }, "Source acquisition started");
 }
 
 export const setAcquisitionPaused = (value: boolean) => { paused = value; };
@@ -165,6 +182,7 @@ export async function acquisitionStatus() {
     last_error AS "lastError", updated_at AS "updatedAt" FROM acquisition_sources s ORDER BY updated_at DESC LIMIT 25`)).rows;
   return {
     enabled: acquisitionEnabled() && started, paused, workers: WORKERS, figmaBackoffUntil: figmaBackoffUntil(),
+    scope: acquisitionScope(), githubDiscovery: githubDiscoveryEnabled(),
     sources: await count("acquisition_sources"), parts: await count("acquisition_parts"), discovery, recent,
   };
 }

@@ -1,1 +1,2 @@
-docs/wireframe-library/manifest.json filter=lfs diff=lfs merge=lfs -text
+# manifest.json is a 48 KB runtime input. It is stored as a normal file, not
+# Git LFS, so checkouts without LFS (Replit imports, CI) get the real JSON.

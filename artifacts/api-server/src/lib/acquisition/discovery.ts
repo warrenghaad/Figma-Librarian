@@ -50,6 +50,19 @@ export async function seedKnownSources() {
   }
 }
 
+/** Keys or URLs listed in ACQUISITION_FILE_KEYS (comma or space separated). */
+export function configuredFileKeys(value = process.env.ACQUISITION_FILE_KEYS ?? ""): string[] {
+  const keys = new Set<string>(extractFigmaKeys(value));
+  for (const token of value.split(/[\s,]+/)) if (/^[A-Za-z0-9]{15,40}$/.test(token) && !/^\d+$/.test(token)) keys.add(token);
+  return [...keys];
+}
+export async function seedConfiguredFiles() {
+  const keys = configuredFileKeys();
+  if (keys.length) await upsertDiscovered(keys, { provider: "config", ref: "ACQUISITION_FILE_KEYS" });
+}
+/** GitHub code search for public files is on unless ACQUISITION_DISCOVERY=off. */
+export const githubDiscoveryEnabled = (value = process.env.ACQUISITION_DISCOVERY) => value?.trim().toLowerCase() !== "off";
+
 export async function ensureDiscoveryQueries() {
   const rows = DISCOVERY_TOPICS.flatMap(topic => URL_PATTERNS.map(p => {
     const query = `"${p}" ${topic}`;
