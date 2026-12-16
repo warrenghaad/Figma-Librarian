@@ -39,6 +39,11 @@ scope; read it before changing behaviour.
 | Review | `knowledge-review.ts` `reviewKnowledge()` | approved, rejected or corrected records |
 | Promote | `promotion.ts` | manifest compositions (needs explicit write flag) |
 
+With `ACQUISITION_SCOPE=ready-for-dev`, Acquire downloads only frames and
+sections Sami marked Ready for dev in Dev Mode
+(`docs/requirements/ready-for-dev-intake.md`; setup in
+`docs/automation/REPLIT-SETUP.md`).
+
 The gap today: acquired snapshots stop at `ready` and are not passed to the
 Learn stage. `docs/requirements/template-learning.md` specifies the bridge.
 
