@@ -215,23 +215,23 @@ if (!runtimeCatalog) {
 } else if (catalog) {
   for (const key of ["catalogVersion", "capabilityClasses", "sources", "templateCandidates", "mappings", "coverage"] as const) {
     if (JSON.stringify(runtimeCatalog[key]) !== JSON.stringify(catalog[key])) {
-      fail(`source-catalog: manifest summary ${key} differs from the canonical catalog`);
+      fail(`source-catalog: manifest summary ${key} differs from the baseline catalog`);
     }
   }
   if (JSON.stringify(runtimeCatalog.intakeReport?.accessFailures ?? []) !== JSON.stringify(catalog.intakeReport?.accessFailures ?? [])) {
-    fail("source-catalog: manifest summary access failures differ from the canonical catalog");
+    fail("source-catalog: manifest summary access failures differ from the baseline catalog");
   }
 }
 
 // The browser fallback intentionally lazy-loads this mirror. Require it to be
-// byte-for-byte semantically equal to the canonical catalog so API downtime
+// byte-for-byte semantically equal to the baseline catalog so API downtime
 // cannot make approved sources disappear.
 if (!existsSync(artifactCatalogPath)) {
   fail("source-catalog: artifact fallback catalog is missing");
 } else {
   const artifactCatalog = JSON.parse(readFileSync(artifactCatalogPath, "utf8"));
   if (JSON.stringify(artifactCatalog) !== JSON.stringify(catalog)) {
-    fail("source-catalog: artifact fallback catalog differs from the canonical manifest catalog");
+    fail("source-catalog: artifact fallback catalog differs from the baseline manifest catalog");
   }
 }
 

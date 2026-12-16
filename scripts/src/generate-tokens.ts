@@ -1,6 +1,6 @@
 /**
  * Generates artifacts/mockup-sandbox/src/components/mockups/wireframe-library/_shared/tokens.tsx
- * from the canonical source at docs/wireframe-library/manifest.json.
+ * from the baseline source at docs/wireframe-library/manifest.json.
  *
  * Usage:
  *   pnpm --filter @workspace/scripts run generate:tokens

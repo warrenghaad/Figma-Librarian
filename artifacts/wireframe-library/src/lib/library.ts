@@ -1,5 +1,5 @@
 // The fallback retains renderer-critical primitives only. The full catalog is
-// deliberately loaded from the canonical API so the browser does not bundle
+// deliberately loaded from the baseline API so the browser does not bundle
 // tens of thousands of Figma nodes into its initial JavaScript payload.
 import manifest from "./manifest.json";
 
