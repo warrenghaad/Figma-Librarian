@@ -146,7 +146,7 @@ The system is a three-layer stack:
 - What is the promotion flow — how does a novel diagram become a reusable composition in `manifest.json`?
 - What metadata does a new composition entry require: name, tier, family, slot count, Figma frame?
 - Who has write access to the manifest in production — only developers, or can the Librarian UI propose additions?
-- If Figma becomes the canonical renderer, what does the Figma plugin need to read from the plan JSON to create frames automatically?
+- If Figma becomes the baseline renderer, what does the Figma plugin need to read from the plan JSON to create frames automatically?
 - How does a Figma component variable set map to A1–A5 axes for novel nodes?
 
 **Actions you must take.**

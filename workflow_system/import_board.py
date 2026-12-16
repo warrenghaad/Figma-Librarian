@@ -13,7 +13,7 @@ INPUTS = {"2:3", "2:6", "2:9", "2:12"}
 TASKS = {
     "2:16": "Normalize each source separately. Preserve provenance and exact quotations; extract facts, assumptions and unresolved questions. Describe attached screenshots faithfully without inventing text.",
     "2:19": "Reconcile claims across supplied sources. List agreements, contradictions and missing evidence. Never promote a disputed claim to a verified fact.",
-    "2:22": "Build a canonical knowledge record with supported claims, their source references, uncertainty, and explicitly unresolved conflicts. These are source-supported claims, not independently verified truths.",
+    "2:22": "Build a baseline knowledge record with supported claims, their source references, uncertainty, and explicitly unresolved conflicts. These are source-supported claims, not independently verified truths.",
     "2:25": "Create an auditable decision log. Distinguish explicit user decisions from recommendations and assumptions. Each decision needs a rationale and source.",
     "2:29": "Identify trends and signals only in the supplied material. Do not imply live web research; provide candidate hypotheses and a research plan where evidence is missing.",
     "2:32": "Produce a prioritized product strategy: goals, users, scope, non-goals, measurable outcomes, risks and dependencies. Resolve review feedback explicitly.",
@@ -27,7 +27,7 @@ TASKS = {
     "2:59": "Define LLM governance: authority boundaries, privacy, input trust, tool permissions, human approval gates, data handling, observability and failure behavior.",
     "2:62": "Produce actionable copilot rules derived from governance, with explicit allowed/prohibited behaviors and escalation requirements.",
     "2:65": "Create an intervention map: trigger, severity, owner, stop/resume rules and human-review points. Agents must never self-authorize irreversible actions.",
-    "2:69": "Produce a portable CMS/documentation packet (not a live Notion write) including canonical knowledge, provenance and suggested memory updates for review.",
+    "2:69": "Produce a portable CMS/documentation packet (not a live Notion write) including baseline knowledge, provenance and suggested memory updates for review.",
     "2:72": "Produce a Figma visualization and mapping specification derived from the design system. Do not claim that Figma nodes were created or modified.",
     "2:75": "Specify automations with input/output contracts, triggers, validation, idempotency, retries and human approval. Do not execute external actions.",
     "2:78": "Produce hiring/finance planning artifacts: responsibilities, contractor scope, assumptions, capacity and explicit cost unknowns. Do not invent quotes or spend money.",

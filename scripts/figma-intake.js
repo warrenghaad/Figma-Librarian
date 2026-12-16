@@ -12,7 +12,7 @@
  *      asset, including unmatched candidates
  *   4. Verifies only pre-approved exact source + node mappings; it never assigns
  *      a renderer role from a name match
- *   5. Updates source coverage and copies the canonical manifest to the artifact
+ *   5. Updates source coverage and copies the baseline manifest to the artifact
  *   6. Prints coverage, unmatched assets, and access failures for review
  *
  * MATCH_RULES are used solely to verify intentional semantic FigJam references.
