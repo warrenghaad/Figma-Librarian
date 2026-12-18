@@ -36,7 +36,14 @@ const GLOBAL_BACKOFF_CAP_MS = 10 * 60_000;
 // parts of different files), request starts are spaced, and a 429 pauses all
 // callers until Figma's retry time.
 const maxConcurrent = Math.max(1, Number(process.env.FIGMA_CONCURRENCY ?? 3) || 3);
-const startSpacingMs = 400;
+// Figma's per-file-plan limit for file, node and image reads (Tier 1) is
+// 15 a minute on an Organization plan for Dev and Full seats. Start requests
+// no faster than FIGMA_REQUESTS_PER_MINUTE (default 12) to stay under it.
+export function startSpacingFor(value = process.env.FIGMA_REQUESTS_PER_MINUTE) {
+  const perMinute = Number(value);
+  return Math.ceil(60_000 / (Number.isFinite(perMinute) && perMinute > 0 ? perMinute : 12));
+}
+const startSpacingMs = startSpacingFor();
 let inFlight = 0;
 let nextStartAt = 0;
 let nextRequestAt = 0;
