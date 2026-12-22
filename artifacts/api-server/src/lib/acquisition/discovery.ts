@@ -50,18 +50,24 @@ export async function seedKnownSources() {
   }
 }
 
-/** Keys or URLs listed in ACQUISITION_FILE_KEYS (comma or space separated). */
-export function configuredFileKeys(value = process.env.ACQUISITION_FILE_KEYS ?? ""): string[] {
+/** Keys or URLs in READY_FOR_DEV_FILES (shared with the scheduled job) or ACQUISITION_FILE_KEYS; comma, space or newline separated. */
+export function configuredFileKeys(value = `${process.env.READY_FOR_DEV_FILES ?? ""} ${process.env.ACQUISITION_FILE_KEYS ?? ""}`): string[] {
   const keys = new Set<string>(extractFigmaKeys(value));
   for (const token of value.split(/[\s,]+/)) if (/^[A-Za-z0-9]{15,40}$/.test(token) && !/^\d+$/.test(token)) keys.add(token);
   return [...keys];
 }
-export async function seedConfiguredFiles() {
-  const keys = configuredFileKeys();
-  if (keys.length) await upsertDiscovered(keys, { provider: "config", ref: "ACQUISITION_FILE_KEYS" });
+/** RD-09: the committed watch list, one Figma link or key per line ("#" starts a comment). */
+export const WATCH_LIST_FILE = "ready-for-dev-files.txt";
+export function watchListKeys(text: string): string[] {
+  return configuredFileKeys(text.split("\n").map(l => l.replace(/#.*$/, "")).join(" "));
 }
-/** GitHub code search for public files is on unless ACQUISITION_DISCOVERY=off. */
-export const githubDiscoveryEnabled = (value = process.env.ACQUISITION_DISCOVERY) => value?.trim().toLowerCase() !== "off";
+export async function seedConfiguredFiles() {
+  const listed = await fs.readFile(path.join(path.dirname(findManifestPath()), WATCH_LIST_FILE), "utf8").catch(() => "");
+  const keys = [...new Set([...configuredFileKeys(), ...watchListKeys(listed)])];
+  if (keys.length) await upsertDiscovered(keys, { provider: "config", ref: "READY_FOR_DEV_FILES" });
+}
+/** RD-07: GitHub code search for public files is off unless ACQUISITION_DISCOVERY=on. */
+export const githubDiscoveryEnabled = (value = process.env.ACQUISITION_DISCOVERY) => value?.trim().toLowerCase() === "on";
 
 export async function ensureDiscoveryQueries() {
   const rows = DISCOVERY_TOPICS.flatMap(topic => URL_PATTERNS.map(p => {

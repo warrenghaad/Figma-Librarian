@@ -15,6 +15,45 @@ export type AcquisitionStatusDiscoveryItem = { [key: string]: unknown };
 
 export type AcquisitionStatusRecentItem = { [key: string]: unknown };
 
+export type AcquisitionStatusScope = typeof AcquisitionStatusScope[keyof typeof AcquisitionStatusScope];
+
+
+export const AcquisitionStatusScope = {
+  all: 'all',
+  'ready-for-dev': 'ready-for-dev',
+} as const;
+
+export type AcquisitionFilePartsItem = {
+  id: number;
+  nodeId: string;
+  /** @nullable */
+  pageName?: string | null;
+  status: string;
+  /** @nullable */
+  nodeCount?: number | null;
+  /** @nullable */
+  lastError?: string | null;
+};
+
+export interface AcquisitionFile {
+  fileKey: string;
+  /** @nullable */
+  name?: string | null;
+  status: string;
+  /** @nullable */
+  version?: string | null;
+  /** @nullable */
+  candidateCount?: number | null;
+  /** @nullable */
+  lastError?: string | null;
+  /** @nullable */
+  nextAttemptAt?: string | null;
+  /** @nullable */
+  updatedAt?: string | null;
+  discoveredVia?: string[];
+  parts: AcquisitionFilePartsItem[];
+}
+
 export interface AcquisitionStatus {
   enabled: boolean;
   paused: boolean;
@@ -25,6 +64,12 @@ export interface AcquisitionStatus {
   parts: AcquisitionStatusParts;
   discovery: AcquisitionStatusDiscoveryItem[];
   recent: AcquisitionStatusRecentItem[];
+  scope?: AcquisitionStatusScope;
+  githubDiscovery?: boolean;
+  /** Whether FIGMA_ACCESS_TOKEN reaches the server (never the value). */
+  figmaTokenSet?: boolean;
+  requestsPerMinute?: number;
+  files?: AcquisitionFile[];
 }
 
 export type KnowledgeImportInputDomain = typeof KnowledgeImportInputDomain[keyof typeof KnowledgeImportInputDomain];

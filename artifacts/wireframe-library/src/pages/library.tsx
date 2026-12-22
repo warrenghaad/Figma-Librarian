@@ -21,6 +21,7 @@ import { DiagramRenderer, downloadSVG } from "@/components/DiagramRenderer";
 import { useToast } from "@/hooks/use-toast";
 import GraphWorkspace from "@/components/GraphWorkspace";
 import KnowledgeBrowser from "@/components/KnowledgeBrowser";
+import ImportsPanel from "@/components/ImportsPanel";
 import { graphDocumentFromPlan, type EditableGraphDocument } from "@/lib/graph-document";
 import { decodeDiagramSnapshot, encodeDiagramSnapshot } from "@/lib/diagram-share";
 import {
@@ -474,6 +475,7 @@ export default function LibraryPage() {
           <TabsTrigger value="workspace" data-testid="tab-workspace">Graph Workspace</TabsTrigger>
           <TabsTrigger value="playground" data-testid="tab-playground">Axis Playground</TabsTrigger>
           <TabsTrigger value="rules" data-testid="tab-rules">Librarian Rules</TabsTrigger>
+          <TabsTrigger value="imports" data-testid="tab-imports">Imports</TabsTrigger>
           <TabsTrigger value="sources" data-testid="tab-sources">Sources</TabsTrigger>
         </TabsList>
 
@@ -528,6 +530,10 @@ export default function LibraryPage() {
 
         <TabsContent value="rules">
           <LibrarianRules />
+        </TabsContent>
+
+        <TabsContent value="imports">
+          {activeTab === "imports" && <ImportsPanel />}
         </TabsContent>
 
         <TabsContent value="sources">

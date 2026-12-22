@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@workspace/db";
-import { figmaRead, saveEvidence, readEvidence, FigmaRateLimit, FigmaHttpError, figmaBackoffUntil } from "../figma-evidence";
+import { figmaRead, saveEvidence, readEvidence, FigmaRateLimit, FigmaHttpError, figmaBackoffUntil, startSpacingFor } from "../figma-evidence";
 import { inventory } from "../figma-structure";
 import { logger } from "../logger";
 import { ensureDiscoveryQueries, runDiscoveryStep, seedKnownSources, seedConfiguredFiles, githubDiscoveryEnabled } from "./discovery";
@@ -183,6 +183,26 @@ export async function acquisitionStatus() {
   return {
     enabled: acquisitionEnabled() && started, paused, workers: WORKERS, figmaBackoffUntil: figmaBackoffUntil(),
     scope: acquisitionScope(), githubDiscovery: githubDiscoveryEnabled(),
+    figmaTokenSet: Boolean(process.env.FIGMA_ACCESS_TOKEN?.trim()), requestsPerMinute: Math.round(60_000 / startSpacingFor()),
+    files: await acquisitionFiles(),
     sources: await count("acquisition_sources"), parts: await count("acquisition_parts"), discovery, recent,
   };
+}
+
+/** Every file in the queue with its parts, for the Imports view. Newest activity first. */
+export async function acquisitionFiles() {
+  const sources = (await db.execute(sql`SELECT file_key, name, status, version, candidate_count, last_error, next_attempt_at, updated_at, discovered_via
+    FROM acquisition_sources ORDER BY updated_at DESC LIMIT 200`)).rows as any[];
+  if (!sources.length) return [];
+  const parts = (await db.execute(sql`SELECT id, file_key, page_id, page_name, status, node_count, last_error FROM acquisition_parts
+    WHERE file_key IN (SELECT file_key FROM acquisition_sources ORDER BY updated_at DESC LIMIT 200) ORDER BY id`)).rows as any[];
+  const iso = (v: unknown) => (v == null ? null : new Date(v as string).toISOString());
+  return sources.map(s => ({
+    fileKey: s.file_key, name: s.name, status: s.status, version: s.version, candidateCount: s.candidate_count,
+    lastError: s.last_error, nextAttemptAt: iso(s.next_attempt_at), updatedAt: iso(s.updated_at),
+    discoveredVia: [...new Set(((s.discovered_via ?? []) as { provider: string }[]).map(v => v.provider))],
+    parts: parts.filter(p => p.file_key === s.file_key).map(p => ({
+      id: p.id, nodeId: p.page_id, pageName: p.page_name, status: p.status, nodeCount: p.node_count, lastError: p.last_error,
+    })),
+  }));
 }

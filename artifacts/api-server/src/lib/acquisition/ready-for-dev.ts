@@ -7,9 +7,9 @@
  */
 export type AcquisitionScope = "all" | "ready-for-dev";
 
-/** RD-01: scope comes from ACQUISITION_SCOPE; anything unknown means "all". */
+/** RD-01: Ready-for-dev by default; ACQUISITION_SCOPE=all downloads whole files. */
 export function acquisitionScope(value = process.env.ACQUISITION_SCOPE): AcquisitionScope {
-  return value?.trim().toLowerCase() === "ready-for-dev" ? "ready-for-dev" : "all";
+  return value?.trim().toLowerCase() === "all" ? "all" : "ready-for-dev";
 }
 
 /** RD-02: depth of the outline request. Pages > sections > frames needs 3. */

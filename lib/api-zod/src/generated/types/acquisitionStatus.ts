@@ -5,9 +5,11 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { AcquisitionFile } from './acquisitionFile';
 import type { AcquisitionStatusDiscoveryItem } from './acquisitionStatusDiscoveryItem';
 import type { AcquisitionStatusParts } from './acquisitionStatusParts';
 import type { AcquisitionStatusRecentItem } from './acquisitionStatusRecentItem';
+import type { AcquisitionStatusScope } from './acquisitionStatusScope';
 import type { AcquisitionStatusSources } from './acquisitionStatusSources';
 
 export interface AcquisitionStatus {
@@ -20,4 +22,10 @@ export interface AcquisitionStatus {
   parts: AcquisitionStatusParts;
   discovery: AcquisitionStatusDiscoveryItem[];
   recent: AcquisitionStatusRecentItem[];
+  scope?: AcquisitionStatusScope;
+  githubDiscovery?: boolean;
+  /** Whether FIGMA_ACCESS_TOKEN reaches the server (never the value). */
+  figmaTokenSet?: boolean;
+  requestsPerMinute?: number;
+  files?: AcquisitionFile[];
 }

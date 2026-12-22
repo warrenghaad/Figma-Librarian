@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { configuredFileKeys, extractFigmaKeys, githubDiscoveryEnabled } from "./discovery";
+import { configuredFileKeys, extractFigmaKeys, githubDiscoveryEnabled, watchListKeys } from "./discovery";
 
 describe("extractFigmaKeys", () => {
   it("finds file, design and board keys and ignores community IDs", () => {
@@ -17,8 +17,13 @@ describe("configured files", () => {
     expect(configuredFileKeys(value).sort()).toEqual(["PqiUkAHtXuVn4hG45W08Pg", "nOEamjKEXw6oXF9Clp8PGD"].sort());
     expect(configuredFileKeys("")).toEqual([]);
   });
-  it("RD-07 GitHub discovery can be turned off", () => {
+  it("RD-07 GitHub discovery is off unless turned on", () => {
+    expect(githubDiscoveryEnabled(undefined)).toBe(false);
     expect(githubDiscoveryEnabled("off")).toBe(false);
-    expect(githubDiscoveryEnabled(undefined)).toBe(true);
+    expect(githubDiscoveryEnabled("on")).toBe(true);
+  });
+  it("RD-09 reads the committed watch list, ignoring comments", () => {
+    const text = "# my files\nhttps://www.figma.com/design/PqiUkAHtXuVn4hG45W08Pg/Figma-AI?m=dev\n# nOEamjKEXw6oXF9Clp8PGD (commented out)\n";
+    expect(watchListKeys(text)).toEqual(["PqiUkAHtXuVn4hG45W08Pg"]);
   });
 });

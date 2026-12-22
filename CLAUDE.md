@@ -39,8 +39,9 @@ scope; read it before changing behaviour.
 | Review | `knowledge-review.ts` `reviewKnowledge()` | approved, rejected or corrected records |
 | Promote | `promotion.ts` | manifest compositions (needs explicit write flag) |
 
-With `ACQUISITION_SCOPE=ready-for-dev`, Acquire downloads only frames and
-sections Sami marked Ready for dev in Dev Mode
+By default Acquire downloads only frames and sections Sami marked Ready for
+dev in Dev Mode, from the files in
+`docs/wireframe-library/ready-for-dev-files.txt`; the Imports tab shows it live
 (`docs/requirements/ready-for-dev-intake.md`; setup in
 `docs/automation/REPLIT-SETUP.md`).
 
@@ -60,9 +61,10 @@ Rules for every stage:
 
 ## Figma access and budget
 
-- The Figma account is a **Full seat, admin, on the Trivius organization
-  plan** (checked with `whoami` on 2026-12-15). Writes to shared files are
-  possible, but intake should only read.
+- Sami makes the REST token from the account with the **Dev seat**. The
+  account connected to Claude's Figma MCP reported a Full seat on the Trivius
+  organization plan (2026-12-15). The limits below are the same for both;
+  intake only reads.
 - Figma MCP read tools are limited to **200 calls a day and 15 a minute** on
   this seat. `whoami`, `create_new_file`, `add_code_connect_map`,
   `generate_figma_design` and `send_feedback` are exempt. Bulk download goes
