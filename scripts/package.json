@@ -11,11 +11,16 @@
     "test:figma-intake": "node --test ./tests/figma-intake.test.js",
     "preflight:github": "tsx ./src/github-preflight.ts",
     "publish:github": "tsx ./src/github-preflight.ts --publish",
-    "test:github-preflight": "tsx --test ./tests/github-preflight.test.ts"
+    "test:github-preflight": "tsx --test ./tests/github-preflight.test.ts",
+    "import:figma": "tsx ./src/import-figma-library.ts",
+    "test:import-figma": "tsx --test ./tests/import-figma-library.test.ts"
   },
   "devDependencies": {
     "@types/node": "catalog:",
     "ajv": "^8.20.0",
     "tsx": "catalog:"
+  },
+  "dependencies": {
+    "@workspace/figma-importer": "workspace:*"
   }
 }

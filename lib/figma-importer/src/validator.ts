@@ -1,147 +1,81 @@
-import { ComponentMapping, ImportResult } from "./types";
-import { Manifest } from "@workspace/wireframe-librarian";
+/**
+ * FI-15: validation as plain functions returning errors and warnings.
+ */
+import { AXIS_IDS, type AxisCoords, type Manifest } from "@workspace/wireframe-librarian";
+import type { ComponentMapping, ValidationResult } from "./types";
 
-export interface ValidationResult {
-  valid: boolean;
-  errors: string[];
-  warnings: string[];
+export const AXIS_MIN = 0;
+export const AXIS_MAX = 4;
+
+function result(errors: string[], warnings: string[]): ValidationResult {
+  return { valid: errors.length === 0, errors, warnings };
 }
 
-export class ImportValidator {
-  validateComponentMappings(
-    mappings: ComponentMapping[]
-  ): ValidationResult {
-    const errors: string[] = [];
-    const warnings: string[] = [];
-
-    const ids = new Set<string>();
-
-    for (const mapping of mappings) {
-      // Check duplicate IDs
-      if (ids.has(mapping.manifestComponentId)) {
-        errors.push(
-          `Duplicate component ID: ${mapping.manifestComponentId}`
-        );
-      }
-      ids.add(mapping.manifestComponentId);
-
-      // Validate axes are in range
-      if (mapping.axes) {
-        for (const [axis, value] of Object.entries(mapping.axes)) {
-          if (value < 0 || value > 4) {
-            errors.push(
-              `Component ${mapping.figmaComponentName}: ${axis} out of range (0-4): ${value}`
-            );
-          }
-        }
-      }
-
-      // Validate axes don't exceed maxAxes
-      if (mapping.axes && mapping.maxAxes) {
-        for (const [axis, value] of Object.entries(mapping.axes)) {
-          const max = mapping.maxAxes[axis as keyof typeof mapping.maxAxes];
-          if (max !== undefined && value > max) {
-            errors.push(
-              `Component ${mapping.figmaComponentName}: ${axis} exceeds max (${max}): ${value}`
-            );
-          }
-        }
-      }
-
-      // Warn on components without defaults
-      if (!mapping.axes) {
-        warnings.push(
-          `Component ${mapping.figmaComponentName}: no default axes inferred`
-        );
+/** Errors for any axis that is not an integer in AXIS_MIN..AXIS_MAX, or that exceeds its ceiling. */
+export function checkAxes(label: string, axes: AxisCoords, maxAxes: AxisCoords): string[] {
+  const errors: string[] = [];
+  for (const axis of AXIS_IDS) {
+    for (const [kind, value] of [
+      ["axis", axes[axis]],
+      ["max axis", maxAxes[axis]],
+    ] as const) {
+      if (!Number.isInteger(value) || value < AXIS_MIN || value > AXIS_MAX) {
+        errors.push(`${label}: ${kind} ${axis} must be an integer ${AXIS_MIN}-${AXIS_MAX}, got ${value}`);
       }
     }
-
-    return {
-      valid: errors.length === 0,
-      errors,
-      warnings,
-    };
+    if (axes[axis] > maxAxes[axis]) {
+      errors.push(`${label}: ${axis}=${axes[axis]} exceeds its max ${maxAxes[axis]}`);
+    }
   }
+  return errors;
+}
 
-  validateManifest(manifest: Manifest): ValidationResult {
-    const errors: string[] = [];
-    const warnings: string[] = [];
+export function findDuplicates(ids: string[]): string[] {
+  const seen = new Set<string>();
+  const dupes = new Set<string>();
+  for (const id of ids) (seen.has(id) ? dupes : seen).add(id);
+  return [...dupes];
+}
 
-    // Check tokens exist
-    if (!manifest.tokens) {
-      errors.push("Manifest missing tokens section");
-    }
+export function validateMappings(mappings: ComponentMapping[]): ValidationResult {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  for (const id of findDuplicates(mappings.map((m) => m.manifestComponentId))) {
+    errors.push(`Duplicate component id: ${id}`);
+  }
+  for (const m of mappings) {
+    errors.push(...checkAxes(`Component "${m.figmaName}"`, m.axes, m.maxAxes));
+    if (!m.matched.family) warnings.push(`Component "${m.figmaName}": no family rule matched, used default`);
+  }
+  return result(errors, warnings);
+}
 
-    // Check components exist
-    if (!manifest.components || manifest.components.length === 0) {
-      errors.push("Manifest has no components");
-    } else {
-      const ids = new Set<string>();
-      for (const comp of manifest.components) {
-        if (ids.has(comp.id)) {
-          errors.push(`Duplicate component ID in manifest: ${comp.id}`);
-        }
-        ids.add(comp.id);
+export function validateManifest(manifest: Manifest): ValidationResult {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  if (!manifest.name.trim()) errors.push("Manifest name is empty");
+  if (manifest.components.length === 0) errors.push("Manifest has no components");
+  for (const id of findDuplicates(manifest.components.map((c) => c.id))) {
+    errors.push(`Duplicate component id in manifest: ${id}`);
+  }
+  for (const c of manifest.components) errors.push(...checkAxes(`Component ${c.id}`, c.axes, c.maxAxes));
 
-        // Validate axes
-        for (const [axis, value] of Object.entries(comp.axes)) {
-          if (value < 0 || value > 4) {
-            errors.push(
-              `Component ${comp.id} ${axis} out of range: ${value}`
-            );
-          }
-        }
-
-        for (const [axis, value] of Object.entries(comp.maxAxes)) {
-          if (value < 0 || value > 4) {
-            errors.push(
-              `Component ${comp.id} max${axis} out of range: ${value}`
-            );
-          }
-        }
+  const ids = new Set(manifest.components.map((c) => c.id));
+  for (const composition of manifest.compositions ?? []) {
+    for (const slot of composition.slots) {
+      if (!ids.has(slot.componentId)) {
+        errors.push(`Composition ${composition.id} references missing component: ${slot.componentId}`);
       }
     }
-
-    // Check compositions if present
-    if (manifest.compositions) {
-      const componentIds = new Set(
-        manifest.components?.map((c) => c.id) || []
-      );
-      for (const comp of manifest.compositions) {
-        for (const slot of comp.slots) {
-          if (!componentIds.has(slot.componentId)) {
-            errors.push(
-              `Composition ${comp.id} references missing component: ${slot.componentId}`
-            );
-          }
-        }
-      }
-    }
-
-    return {
-      valid: errors.length === 0,
-      errors,
-      warnings,
-    };
   }
+  if (manifest.tokens.palette.length === 0) warnings.push("No solid fill colours found; palette is empty");
+  if (manifest.tokens.sizeScale.widths.length === 0) warnings.push("No component widths found; size scale is empty");
+  return result(errors, warnings);
+}
 
-  validateImportResult(result: ImportResult): ValidationResult {
-    const manifestValidation = this.validateManifest(result.manifest);
-    const mappingValidation = this.validateComponentMappings(
-      result.componentMappings
-    );
-
-    return {
-      valid:
-        manifestValidation.valid && mappingValidation.valid,
-      errors: [
-        ...manifestValidation.errors,
-        ...mappingValidation.errors,
-      ],
-      warnings: [
-        ...manifestValidation.warnings,
-        ...mappingValidation.warnings,
-      ],
-    };
-  }
+export function mergeValidation(...results: ValidationResult[]): ValidationResult {
+  return result(
+    results.flatMap((r) => r.errors),
+    results.flatMap((r) => r.warnings),
+  );
 }

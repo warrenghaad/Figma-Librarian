@@ -3,17 +3,19 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "description": "Import Figma component libraries into the Librarian system",
+  "description": "Import Figma component libraries into the Librarian manifest (see docs/requirements/figma-import.md)",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
   },
   "dependencies": {
     "@workspace/wireframe-librarian": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "catalog:"
+    "@types/node": "catalog:",
+    "vitest": "^4.1.10"
   }
 }

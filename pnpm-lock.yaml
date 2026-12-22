@@ -695,6 +695,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 25.9.5
+      vitest:
+        specifier: ^4.1.10
+        version: 4.1.10(@types/node@25.9.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.32.0)(tsx@4.23.1)(yaml@2.9.0)
 
   lib/wireframe-librarian:
     devDependencies:
@@ -703,6 +706,10 @@ importers:
         version: 4.1.10(@types/node@25.9.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.32.0)(tsx@4.23.1)(yaml@2.9.0)
 
   scripts:
+    dependencies:
+      '@workspace/figma-importer':
+        specifier: workspace:*
+        version: link:../lib/figma-importer
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
