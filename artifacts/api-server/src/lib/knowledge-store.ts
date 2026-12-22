@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import Ajv from "ajv";
 import { emptyKnowledge, type KnowledgeStore } from "@workspace/wireframe-librarian";
 import { findManifestPath } from "./manifest";
+import { supabaseConfigured, supabasePool } from "@workspace/db/supabase";
+import { loadStore, saveChanges, REGISTRY_LOCK } from "./knowledge-supabase";
 
 export const knowledgePath = () => path.join(path.dirname(findManifestPath()), "knowledge.json");
 let queue = Promise.resolve();
@@ -16,6 +18,10 @@ async function validate(data: KnowledgeStore) {
   }
 }
 export async function readKnowledge(): Promise<KnowledgeStore> {
+  if (supabaseConfigured()) {
+    const client = await supabasePool().connect();
+    try { return await loadStore(client); } finally { client.release(); }
+  }
   try {
     const data = JSON.parse(await fs.readFile(knowledgePath(), "utf8"));
     await validate(data);
@@ -27,6 +33,7 @@ export async function readKnowledge(): Promise<KnowledgeStore> {
 }
 /** Serialized atomic replacement: readers see the old or new complete JSON. */
 export function editKnowledge<T>(edit: (store: KnowledgeStore) => T | Promise<T>): Promise<T> {
+  if (supabaseConfigured()) return editInSupabase(edit);
   const run = queue.then(async () => {
     const store = await readKnowledge();
     const result = await edit(store);
@@ -38,4 +45,26 @@ export function editKnowledge<T>(edit: (store: KnowledgeStore) => T | Promise<T>
   });
   queue = run.then(() => undefined, () => undefined);
   return run;
+}
+
+/**
+ * Supabase registry: read, edit and write in one transaction under one lock,
+ * so the web server and the scheduled import never overwrite each other.
+ */
+async function editInSupabase<T>(edit: (store: KnowledgeStore) => T | Promise<T>): Promise<T> {
+  const client = await supabasePool().connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock($1)", [REGISTRY_LOCK]);
+    const before = await loadStore(client);
+    const store: KnowledgeStore = structuredClone(before);
+    const result = await edit(store);
+    await validate(store);
+    await saveChanges(client, before, store);
+    await client.query("COMMIT");
+    return result;
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw e;
+  } finally { client.release(); }
 }
