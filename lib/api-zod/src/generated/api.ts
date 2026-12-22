@@ -16,7 +16,30 @@ export const GetAcquisitionStatusResponse = zod.object({
   "sources": zod.record(zod.string(), zod.number()),
   "parts": zod.record(zod.string(), zod.number()),
   "discovery": zod.array(zod.record(zod.string(), zod.unknown())),
-  "recent": zod.array(zod.record(zod.string(), zod.unknown()))
+  "recent": zod.array(zod.record(zod.string(), zod.unknown())),
+  "scope": zod.enum(['all', 'ready-for-dev']).optional(),
+  "githubDiscovery": zod.boolean().optional(),
+  "figmaTokenSet": zod.boolean().optional().describe('Whether FIGMA_ACCESS_TOKEN reaches the server (never the value).'),
+  "requestsPerMinute": zod.number().optional(),
+  "files": zod.array(zod.object({
+  "fileKey": zod.string(),
+  "name": zod.string().nullish(),
+  "status": zod.string(),
+  "version": zod.string().nullish(),
+  "candidateCount": zod.number().nullish(),
+  "lastError": zod.string().nullish(),
+  "nextAttemptAt": zod.string().nullish(),
+  "updatedAt": zod.string().nullish(),
+  "discoveredVia": zod.array(zod.string()).optional(),
+  "parts": zod.array(zod.object({
+  "id": zod.number(),
+  "nodeId": zod.string(),
+  "pageName": zod.string().nullish(),
+  "status": zod.string(),
+  "nodeCount": zod.number().nullish(),
+  "lastError": zod.string().nullish()
+}))
+})).optional()
 })
 
 
@@ -32,7 +55,30 @@ export const ControlAcquisitionResponse = zod.object({
   "sources": zod.record(zod.string(), zod.number()),
   "parts": zod.record(zod.string(), zod.number()),
   "discovery": zod.array(zod.record(zod.string(), zod.unknown())),
-  "recent": zod.array(zod.record(zod.string(), zod.unknown()))
+  "recent": zod.array(zod.record(zod.string(), zod.unknown())),
+  "scope": zod.enum(['all', 'ready-for-dev']).optional(),
+  "githubDiscovery": zod.boolean().optional(),
+  "figmaTokenSet": zod.boolean().optional().describe('Whether FIGMA_ACCESS_TOKEN reaches the server (never the value).'),
+  "requestsPerMinute": zod.number().optional(),
+  "files": zod.array(zod.object({
+  "fileKey": zod.string(),
+  "name": zod.string().nullish(),
+  "status": zod.string(),
+  "version": zod.string().nullish(),
+  "candidateCount": zod.number().nullish(),
+  "lastError": zod.string().nullish(),
+  "nextAttemptAt": zod.string().nullish(),
+  "updatedAt": zod.string().nullish(),
+  "discoveredVia": zod.array(zod.string()).optional(),
+  "parts": zod.array(zod.object({
+  "id": zod.number(),
+  "nodeId": zod.string(),
+  "pageName": zod.string().nullish(),
+  "status": zod.string(),
+  "nodeCount": zod.number().nullish(),
+  "lastError": zod.string().nullish()
+}))
+})).optional()
 })
 
 

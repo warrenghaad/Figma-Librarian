@@ -1,0 +1,4 @@
+# Figma files the Librarian watches for frames and sections marked Ready for dev.
+# One Figma link (or file key) per line. Lines starting with # are ignored.
+# Edit this file on GitHub or in Replit; the app reads it when the API Server starts.
+https://www.figma.com/design/PqiUkAHtXuVn4hG45W08Pg/Figma-AI--beta---Community-?m=dev

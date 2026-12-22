@@ -265,6 +265,38 @@ components:
         recent:
           type: array
           items: { type: object, additionalProperties: true }
+        scope: { type: string, enum: [all, ready-for-dev] }
+        githubDiscovery: { type: boolean }
+        figmaTokenSet: { type: boolean, description: "Whether FIGMA_ACCESS_TOKEN reaches the server (never the value)." }
+        requestsPerMinute: { type: integer }
+        files:
+          type: array
+          items: { $ref: "#/components/schemas/AcquisitionFile" }
+    AcquisitionFile:
+      type: object
+      required: [fileKey, status, parts]
+      properties:
+        fileKey: { type: string }
+        name: { type: [string, "null"] }
+        status: { type: string }
+        version: { type: [string, "null"] }
+        candidateCount: { type: [integer, "null"] }
+        lastError: { type: [string, "null"] }
+        nextAttemptAt: { type: [string, "null"] }
+        updatedAt: { type: [string, "null"] }
+        discoveredVia: { type: array, items: { type: string } }
+        parts:
+          type: array
+          items:
+            type: object
+            required: [id, nodeId, status]
+            properties:
+              id: { type: integer }
+              nodeId: { type: string }
+              pageName: { type: [string, "null"] }
+              status: { type: string }
+              nodeCount: { type: [integer, "null"] }
+              lastError: { type: [string, "null"] }
     KnowledgeImportInput:
       type: object
       required: [url, domain]

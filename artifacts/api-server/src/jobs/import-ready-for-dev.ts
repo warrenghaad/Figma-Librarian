@@ -13,6 +13,10 @@ import { readyForDevNodes, READY_FOR_DEV_DEPTH } from "../lib/acquisition/ready-
 import { readKnowledge } from "../lib/knowledge-store";
 import { startImport, runImport } from "../lib/knowledge-import";
 import { logger } from "../lib/logger";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { findManifestPath } from "../lib/manifest";
+import { WATCH_LIST_FILE } from "../lib/acquisition/discovery";
 import { configuredFiles, notYetImported, candidatesToSelect } from "./ready-for-dev-plan";
 
 async function importFile(fileKey: string, domain: "ui" | "flowchart") {
@@ -47,8 +51,9 @@ async function importFile(fileKey: string, domain: "ui" | "flowchart") {
 
 async function main() {
   if (!process.env.FIGMA_ACCESS_TOKEN) throw new Error("FIGMA_ACCESS_TOKEN is not set");
-  const files = configuredFiles();
-  if (!files.length) throw new Error("READY_FOR_DEV_FILES is empty: list the Figma files to watch");
+  const listed = await fs.readFile(path.join(path.dirname(findManifestPath()), WATCH_LIST_FILE), "utf8").catch(() => "");
+  const files = configuredFiles(`${process.env.READY_FOR_DEV_FILES ?? ""}\n${listed.split("\n").map(l => l.replace(/#.*$/, "")).join("\n")}`);
+  if (!files.length) throw new Error(`No files to watch: list Figma links in docs/wireframe-library/${WATCH_LIST_FILE} or READY_FOR_DEV_FILES`);
   let failed = 0;
   for (const { fileKey, domain } of files) {
     try { logger.info(await importFile(fileKey, domain), "Ready-for-dev import"); }

@@ -20,11 +20,10 @@ const doc = {
 };
 
 describe("ready-for-dev intake", () => {
-  it("RD-01 reads the scope and defaults to whole files", () => {
-    expect(acquisitionScope("ready-for-dev")).toBe("ready-for-dev");
-    expect(acquisitionScope(" Ready-For-Dev ")).toBe("ready-for-dev");
-    expect(acquisitionScope(undefined)).toBe("all");
-    expect(acquisitionScope("something")).toBe("all");
+  it("RD-01 defaults to Ready for dev; only ACQUISITION_SCOPE=all downloads whole files", () => {
+    expect(acquisitionScope(undefined)).toBe("ready-for-dev");
+    expect(acquisitionScope("something")).toBe("ready-for-dev");
+    expect(acquisitionScope(" All ")).toBe("all");
   });
 
   it("RD-03 lists only nodes marked Ready for dev, outermost first", () => {
