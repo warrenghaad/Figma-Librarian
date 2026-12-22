@@ -27,8 +27,8 @@ zones:
     path: "00_INBOX"
     custody: append-first
     automation: inventory_only
-  - id: canon
-    path: "10_CANON"
+  - id: baseline
+    path: "10_BASELINE"
     custody: human_approved
     automation: propose_only
   - id: project_materials
@@ -89,7 +89,7 @@ guardrails:
   require_collision_policy: true
   require_rollback_record: true
   require_human_approval_for:
-    - canonical_selection
+    - baseline_selection
     - move_out_of_inbox
     - quarantine
     - merge

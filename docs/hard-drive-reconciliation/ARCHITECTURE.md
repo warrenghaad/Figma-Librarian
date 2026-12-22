@@ -8,7 +8,7 @@ Constraint: the workspace must not live in iCloud Drive
 
 Use three distinct systems with distinct authority:
 
-1. **Git/GitHub for code, schemas, policies, and compact text canon.** Each Mac has an independent clone. Git repositories are not bidirectionally file-synced.
+1. **Git/GitHub for code, schemas, policies, and compact text baseline.** Each Mac has an independent clone. Git repositories are not bidirectionally file-synced.
 2. **A replicated corpus for documents and media.** Until the NAS exists, the Mac mini is the always-on hub and Syncthing replicates approved folders to the MacBook Air. After the NAS is installed, Synology Drive becomes the hub-and-spoke transport. Never run Syncthing and Synology Drive against the same folder.
 3. **Independent backups and snapshots.** Time Machine backs up each Mac. The future NAS uses Btrfs snapshots plus a second backup target. Sync is not backup: deletion and corruption can replicate.
 
@@ -22,7 +22,7 @@ Dirac already implements the architectural pattern this work needs:
 
 | Existing Dirac element | Hard-drive role |
 |---|---|
-| Canonical wireframe manifest | Canonical filesystem policy and catalog schema |
+| Baseline wireframe manifest | Baseline filesystem policy and catalog schema |
 | Librarian classifier | Proposes project, document type, and destination |
 | Deterministic plan builder | Converts a reviewed decision into an explicit move/copy plan |
 | Validator | Blocks unsafe moves, deletions, path collisions, and policy violations |
@@ -42,7 +42,7 @@ Do not turn Dirac into the storage location for the corpus. Dirac is the **contr
 │   ├── Mac-mini/
 │   ├── External-Drives/
 │   └── Platform-Exports/
-├── 10_CANON/                     # approved, current human-facing knowledge
+├── 10_BASELINE/                  # approved, current human-facing knowledge
 │   ├── System/
 │   ├── Projects/
 │   ├── Vocabulary/
@@ -90,7 +90,7 @@ Folder numbers express custody state, not subject taxonomy. Subject and project 
 | Material | Working authority | Replication | Version history | Backup |
 |---|---|---|---|---|
 | Code, schemas, policies | Git repository | GitHub push/pull | Git commits and tags | Time Machine + Git remote |
-| Canonical documents | `~/StudiOS/10_CANON` | Syncthing now; Synology Drive later | Sync versioning plus decisions ledger | Time Machine; NAS snapshots later |
+| Baseline documents | `~/StudiOS/10_BASELINE` | Syncthing now; Synology Drive later | Sync versioning plus decisions ledger | Time Machine; NAS snapshots later |
 | Research and project files | `~/StudiOS/20–40` | Selective replication | Catalog observations | Time Machine; NAS snapshots later |
 | Large masters | mini/external SSD now; NAS later | Air on demand or not at all | Immutable master + derived edges | NAS plus second target |
 | Inventory metadata | local SQLite first; Postgres/Supabase after schema approval | Database replication/export | append-only observations and decisions | DB backups + CSV/JSON export |
@@ -127,15 +127,15 @@ Outputs:
 
 Group by byte size, then hash candidates, then optionally verify byte-for-byte. `rmlint` is a strong report generator because it supports several hashes, byte comparison, machine-readable outputs, very large file sets, and incremental scans. Use its output only as evidence; do not replay its deletion script during the audit.
 
-For every exact-duplicate set, compute a proposed canonical copy using explicit criteria:
+For every exact-duplicate set, compute a proposed baseline copy using explicit criteria:
 
-1. approved project/canon path;
+1. approved project/baseline path;
 2. richest metadata and extended attributes;
 3. most trustworthy creation/modification history;
 4. path with the clearest provenance;
 5. no preference based only on filename such as `final-final-2`.
 
-All noncanonical candidates go to a review queue. If approved, move them to `80_QUARANTINE/Exact-Duplicates/<group-id>/`, record the old and new paths, and retain them through a defined waiting period before any deletion.
+All non-baseline candidates go to a review queue. If approved, move them to `80_QUARANTINE/Exact-Duplicates/<group-id>/`, record the old and new paths, and retain them through a defined waiting period before any deletion.
 
 ### Phase 3 — near duplicates
 
@@ -158,7 +158,7 @@ Chunk extracted text locally, retain source anchors, and compare embeddings only
 The Dirac Librarian proposes:
 
 - project/concept IDs;
-- document role (`source`, `canon`, `draft`, `artifact`, `export`, `archive`);
+- document role (`source`, `baseline`, `draft`, `artifact`, `export`, `archive`);
 - destination zone;
 - relationships to other file objects;
 - confidence and evidence.
@@ -184,7 +184,7 @@ No `rm`, empty-trash, or permanent duplicate cleanup belongs in the first implem
 Every Mac uses the same logical paths and policy version, but not the same transport for every class of data:
 
 - `~/Developer/Trivius`: Git only. Work on a branch, commit, push, then pull on the other Mac. Do not file-sync `.git` directories.
-- `~/StudiOS/10_CANON` through `60_AUTOMATION`: two-way file sync, with versioning and conflict quarantine.
+- `~/StudiOS/10_BASELINE` through `60_AUTOMATION`: two-way file sync, with versioning and conflict quarantine.
 - `~/StudiOS/40_MEDIA/Masters`: mini/NAS authoritative; Air selective or receive-only when possible.
 - `~/StudiOS/70_ARCHIVE`: read-mostly and preferably receive-only on the Air.
 - `~/StudiOS/80_QUARANTINE`: mini/NAS authoritative; do not let cleanup utilities watch it.

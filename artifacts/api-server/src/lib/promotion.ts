@@ -157,7 +157,7 @@ function schemaErrors(validator: ReturnType<Ajv["compile"]>) {
     .join("; ");
 }
 
-/** Validates an in-memory candidate against the canonical manifest schema. */
+/** Validates an in-memory candidate against the baseline manifest schema. */
 export function assertManifestSchema(candidate: Manifest, schemaPath: string): void {
   const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
   const validator = new Ajv({ allErrors: true, strict: false }).compile(schema);
@@ -168,7 +168,7 @@ export function assertManifestSchema(candidate: Manifest, schemaPath: string): v
 
 /**
  * Appends a composition only when the complete next manifest satisfies the
- * canonical JSON Schema. A temporary sibling is renamed into place so callers
+ * baseline JSON Schema. A temporary sibling is renamed into place so callers
  * never observe a partial JSON file.
  */
 function appendCompositionLocked(composition: Composition): void {

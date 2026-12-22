@@ -42,7 +42,7 @@ yarn-error.log
 testem.log
 /typings
 
-# Hydrated source-catalog mirrors. The lossless compressed canonical catalog is
+# Hydrated source-catalog mirrors. The lossless compressed baseline catalog is
 # tracked at docs/wireframe-library/source-catalog.json.gz.
 /docs/wireframe-library/source-catalog.json
 /artifacts/wireframe-library/src/lib/source-catalog.json

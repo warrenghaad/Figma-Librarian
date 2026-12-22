@@ -91,7 +91,7 @@ describe("planToComposition", () => {
     ).not.toThrow();
   });
 
-  it("rejects a candidate whose slot positions violate the canonical schema", () => {
+  it("rejects a candidate whose slot positions violate the baseline schema", () => {
     const composition = planToComposition(
       plan,
       {
@@ -146,7 +146,7 @@ describe("promotion write guard", () => {
     }
   });
 
-  it("accepts only the canonical manifest location configured by the workspace", () => {
+  it("accepts only the baseline manifest location configured by the workspace", () => {
     const paths = resolvePromotionManifestPaths(findManifestPath());
     expect(paths.manifestPath).toMatch(/docs\/wireframe-library\/manifest\.json$/);
     expect(paths.schemaPath).toMatch(/docs\/wireframe-library\/manifest\.schema\.json$/);

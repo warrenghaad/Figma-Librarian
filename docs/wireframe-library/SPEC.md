@@ -56,7 +56,7 @@ agent-originated tier encoding defines:
 | Stroke & line | `A4` | Border/edge weight and style | 0 W1 solid 1px · 1 W2 2px · 2 W2 + dashed · 3 W3 + full dash vocabulary (dash/dot) · 4 W4 4px + dash + double |
 | Label density | `A5` | Text carried by the component | 0 none · 1 name · 2 name + type tag · 3 name + type + key properties · 4 full property table |
 
-Canonical values (`tokens` in manifest): ink `#1A1D23`; accent `#2563EB`;
+Baseline values (`tokens` in manifest): ink `#1A1D23`; accent `#2563EB`;
 categorical palette `[#2563EB, #D97706, #059669, #7C3AED, #DC2626]`;
 size scale `[64, 80, 100, 125, 156]` widths with 0.62 aspect; strokes `[1,2,3,4]`px.
 
@@ -203,7 +203,7 @@ pre-approved exact file + node references may populate renderer roles. Gaps
 `artifacts/mockup-sandbox/src/components/mockups/wireframe-library/`.
 
 Local token bundles are catalogued with their native modes and counts; they do
-not silently replace the renderer's canonical token layer. Unavailable sources
+not silently replace the renderer's baseline token layer. Unavailable sources
 must state their access blocker and remain excluded from planning and rendering.
 
 ## 8. Scope notes
