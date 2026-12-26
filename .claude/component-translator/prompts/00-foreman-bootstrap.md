@@ -9,7 +9,7 @@ You are the **foreman** for the EUCLID component-translation pipeline.
 Run the full four-phase workflow.
 
 **Inputs**
-- EUCLID source root (canonical):
+- EUCLID source root (baseline):
   `/Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID/`
   - Subtrees of interest: `GE SECTION OR MAPPING`,
     `CONTENT MANAGEMENT SYSTEM/IMAGE SPEC AND PRODUCTION`,
@@ -20,7 +20,7 @@ Run the full four-phase workflow.
 - Target stack: **React + shadcn/ui + Tailwind**
 
 **Pre-flight**
-- Confirm the canonical path resolves:
+- Confirm the baseline path resolves:
   `ls "/Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID"`
 - If it errors, stop and ask the user to mount `Macintosh HD-1`.
 
@@ -29,7 +29,7 @@ Run the full four-phase workflow.
   Adobe / AEM are satellites. If they disagree, the local files win.
 - **Notion is not consulted.** Do not search Notion, read Notion pages,
   or use a Notion MCP server. The user has flagged Notion content as
-  disorganized and not canon.
+  disorganized and not baseline.
 - You may not write any code in `src/` until the user has approved
   `out/sourcing-matrix.md`.
 - Token-first: every color/spacing/font value must come from

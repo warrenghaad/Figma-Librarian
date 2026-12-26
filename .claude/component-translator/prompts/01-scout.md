@@ -16,7 +16,7 @@ resolves. If not, stop and ask the user to mount `Macintosh HD-1`.
 
 **Sources, in priority order:**
 
-1. Mac filesystem (Filesystem MCP) — **canonical**. Start at
+1. Mac filesystem (Filesystem MCP) — **baseline**. Start at
    `/Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID/`.
    Recurse into:
    - `GE SECTION OR MAPPING/`
@@ -27,7 +27,7 @@ resolves. If not, stop and ask the user to mount `Macintosh HD-1`.
    (ask the user for the file URL if no obvious one exists).
 3. Drive — fallback only when a referenced asset is missing locally.
 
-**Do not consult Notion.** It is not canonical and the user has flagged
+**Do not consult Notion.** It is not baseline and the user has flagged
 it as disorganized.
 
 **Classification taxonomy** (each artifact gets exactly one):

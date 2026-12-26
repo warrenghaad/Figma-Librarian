@@ -3,7 +3,7 @@
 ## Data flow
 
 ```
-  Mac filesystem (canonical)              Figma libraries     Drive (assets)    AEM / Adobe
+  Mac filesystem (baseline)               Figma libraries     Drive (assets)    AEM / Adobe
   /Volumes/Macintosh HD-1/Users/          (Pro + Trivius)     (satellite)       (assets)
   warrenghaad/PANTTEARRA - DOCUMENTS/         │                    │                  │
   EUCLID/                                     │                    │                  │
@@ -62,7 +62,7 @@ and foreman will still work.
 ## Sources used by the kit
 
 - **Mac filesystem at `/Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID/`**
-  — canonical. The scout always reads from here first.
+  — baseline. The scout always reads from here first.
 - **Figma (Pro + Trivius org)** — design components, variables,
   Code Connect mappings.
 - **Drive** — satellite for image assets and any spec docs that didn't
@@ -73,7 +73,7 @@ and foreman will still work.
 - **Perplexity / Gemini** — last-resort research path for the sourcer.
 
 Notion is **not** consulted. The user has flagged Notion content as
-disorganized and not canonical.
+disorganized and not baseline.
 
 ## Source-priority rules
 

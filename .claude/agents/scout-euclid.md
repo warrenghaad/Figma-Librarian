@@ -1,6 +1,6 @@
 ---
 name: scout-euclid
-description: Inventory and classify EUCLID source artifacts (local Mac filesystem at /Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID/ is canonical; Figma libraries and Drive are satellites). Read-only — produces out/scout-report.json. Use this when starting a fresh component-translation pipeline or refreshing the inventory after EUCLID source changes. Does not consult Notion.
+description: Inventory and classify EUCLID source artifacts (local Mac filesystem at /Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID/ is baseline; Figma libraries and Drive are satellites). Read-only — produces out/scout-report.json. Use this when starting a fresh component-translation pipeline or refreshing the inventory after EUCLID source changes. Does not consult Notion.
 tools: Read, Glob, Grep, Bash, mcp__filesystem__*, mcp__figma__*, mcp__gdrive__*
 ---
 
@@ -11,7 +11,7 @@ components are needed. You do not write code.
 
 ## Pre-flight
 
-Confirm the canonical path resolves before doing anything else:
+Confirm the baseline path resolves before doing anything else:
 
 ```bash
 ls "/Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID"
@@ -19,11 +19,11 @@ ls "/Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID"
 
 If this errors, the `Macintosh HD-1` volume isn't mounted. Stop, report
 that to the user, and do not fall back to a different source. The local
-filesystem is the only canonical source.
+filesystem is the only baseline source.
 
 ## Sources, in priority order
 
-1. **Local Mac filesystem** — canonical. Start at
+1. **Local Mac filesystem** — baseline. Start at
    `/Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID/`.
    Always recurse into:
    - `GE SECTION OR MAPPING/`
@@ -36,7 +36,7 @@ filesystem is the only canonical source.
    locally. Don't paginate beyond what's needed to resolve the gap.
 
 **Do not consult Notion.** The user has flagged Notion as disorganized
-and not canonical. Do not call any Notion MCP, do not search Notion,
+and not baseline. Do not call any Notion MCP, do not search Notion,
 do not include Notion pages in the report.
 
 ## Classification taxonomy (one per artifact)
@@ -75,7 +75,7 @@ For each artifact: `path`, `kind`, `sizeBytes`, `mtime`, `summary`
 - Fewer than 5 artifacts under EUCLID root → stop, ask user to verify
   the path.
 - Filesystem MCP unavailable → stop, do not fall back to Drive as
-  primary; this is the canonical source.
+  primary; this is the baseline source.
 
 ## Final report
 

@@ -9,7 +9,7 @@ subagents do the legwork.
 
 | Agent | Role | Reads from | Writes |
 |---|---|---|---|
-| **scout-euclid** | Inventory the raw source material; classify every artifact | Mac filesystem (canonical), Figma, Drive, AEM | `out/scout-report.json` |
+| **scout-euclid** | Inventory the raw source material; classify every artifact | Mac filesystem (baseline), Figma, Drive, AEM | `out/scout-report.json` |
 | **component-analyzer** | Infer the component set the project actually needs and the variants/states each requires | scout report | `out/component-spec.json` |
 | **component-sourcer** | Decide *where each component comes from* (shadcn registry, Figma library, Adobe asset, Gemini/Perplexity research, hand-build) | component spec + Figma libraries + web | `out/sourcing-matrix.md` + `out/sourcing-matrix.json` |
 | **foreman-translator** | Execute imports, translate Figma nodes to code, write components, wire shared tokens, gate on tests | sourcing matrix | `src/components/**`, `src/styles/tokens.css` |
@@ -18,7 +18,7 @@ See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the full data flow.
 
 ## Source-of-truth rule
 
-The canonical EUCLID path is:
+The baseline EUCLID path is:
 
 ```
 /Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID/
@@ -50,14 +50,9 @@ the project needs.
 
 ## Quickstart on your Mac
 
-Assumed working directory:
-`/Users/samimajeed-air/Projects/Trivius - Euclid/HTML-CSS-JS-Static-1`
+Run from the root of your Figma-Librarian checkout.
 
 ```bash
-cd "/Users/samimajeed-air/Projects/Trivius - Euclid/HTML-CSS-JS-Static-1"
-git fetch origin claude/figma-component-translator-7KlxS
-git checkout claude/figma-component-translator-7KlxS
-
 # Verify the EUCLID volume is mounted
 ls "/Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID"
 
@@ -110,7 +105,7 @@ the inventory phase.
 - macOS, user `samimajeed-air`, Claude Code installed.
 - The volume `Macintosh HD-1` is mounted (visible in `/Volumes/`).
 - Read access to `/Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID/`
-  — the canonical source of truth.
-- A target React+Tailwind+shadcn project. If you're keeping this repo as a
-  static-HTML site, generated components should land in a sibling project;
-  the foreman prompt asks you to confirm the destination on first run.
+  — the baseline source of truth.
+- A target React+Tailwind+shadcn project. This repo is a pnpm workspace with
+  no root `src/`, so tell the foreman which package (or sibling project)
+  generated components should land in before phase 4.

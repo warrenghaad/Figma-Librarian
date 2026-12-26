@@ -4,14 +4,13 @@ The kit assumes Claude Code on your Mac with the following MCP servers
 configured. Copy `.mcp.json.example` to the repo root as `.mcp.json` and
 edit the env vars.
 
-**Working directory:**
-`/Users/samimajeed-air/Projects/Trivius - Euclid/HTML-CSS-JS-Static-1`
+**Working directory:** the root of your Figma-Librarian checkout.
 
-**Canonical EUCLID path:**
+**Baseline EUCLID path:**
 `/Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID/`
 
 **Note:** Notion is intentionally **not** in this kit. The user has
-flagged Notion content as disorganized and not canonical. Do not add a
+flagged Notion content as disorganized and not baseline. Do not add a
 Notion MCP server to `.mcp.json` for this pipeline.
 
 ## Pre-flight: confirm the volume is mounted
@@ -23,7 +22,7 @@ ls "/Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID"
 If this errors, mount the `Macintosh HD-1` volume in Finder before
 proceeding. The Filesystem MCP fails fast if the path doesn't exist.
 
-## Required (the canonical source + design context)
+## Required (the baseline source + design context)
 
 ### 1. Filesystem MCP — reads the EUCLID volume
 
@@ -58,7 +57,7 @@ claude mcp add gdrive -- npx -y @modelcontextprotocol/server-gdrive
 ```
 
 Use only when a referenced asset is missing locally. The Mac filesystem
-stays canonical.
+stays baseline.
 
 ### Adobe Express MCP — image ops, asset search, vectorize, background removal
 

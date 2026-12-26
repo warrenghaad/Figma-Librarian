@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/warrenghaad/html-css-js-static-1/component-translator/component-spec.schema.json",
+  "$id": "https://github.com/warrenghaad/Figma-Librarian/component-translator/component-spec.schema.json",
   "title": "Component Translator schemas",
   "definitions": {
     "scoutReport": {

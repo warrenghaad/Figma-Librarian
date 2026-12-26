@@ -11,7 +11,7 @@ about the component-translator pipeline:
    skip phases unless the user explicitly says to. Each agent's input
    is the previous agent's `out/*.json`.
 
-3. **The canonical EUCLID path is**
+3. **The baseline EUCLID path is**
    `/Volumes/Macintosh HD-1/Users/warrenghaad/PANTTEARRA - DOCUMENTS/EUCLID/`.
    It lives on a mounted secondary volume. Figma / Drive / Adobe / AEM
    are satellites. If they conflict with the local files, the local
@@ -19,7 +19,7 @@ about the component-translator pipeline:
    mount it — don't fall back to a different source.
 
 4. **Notion is not used.** The user has flagged Notion content as
-   disorganized and not canon. Do not consult, search, or read from
+   disorganized and not baseline. Do not consult, search, or read from
    Notion in any phase. Do not add a Notion MCP server. If a user
    asks the agents to use Notion, decline and refer to this rule.
 
